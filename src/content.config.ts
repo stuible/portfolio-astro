@@ -19,16 +19,19 @@ const contentLoader = (collection: string) =>
 
 const projectCollection = defineCollection({
   loader: contentLoader("projects"),
-  schema: z.object({
-    title: z.string(),
-    when: z.string().optional(),
-    subtitle: z.string(),
-    tldr: z.string().optional(),
-    tags: z.array(z.string()),
-    stack: treeNodeSchema.optional(),
-    link: z.url().optional(),
-    enabled: z.boolean().default(true),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      when: z.string().optional(),
+      subtitle: z.string(),
+      tldr: z.string().optional(),
+      // Optional image shown under the tl;dr text, e.g. what the project is about
+      tldrImage: z.object({ src: image(), alt: z.string() }).optional(),
+      tags: z.array(z.string()),
+      stack: treeNodeSchema.optional(),
+      link: z.url().optional(),
+      enabled: z.boolean().default(true),
+    }),
 });
 
 const pageCollection = defineCollection({
