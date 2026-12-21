@@ -22,6 +22,8 @@ const projectCollection = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // Square project icon (app icon or favicon), shown before the title on cards
+      icon: image().optional(),
       when: z.string().optional(),
       subtitle: z.string(),
       tldr: z.string().optional(),

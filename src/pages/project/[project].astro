@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
 
 import Layout from "~/layouts/Layout.astro";
 
@@ -10,6 +11,7 @@ import { writeupComponents } from "~/components/project/writeup";
 import globe from "~/assets/icons/globe.svg";
 import IconPill from "~/components/global/IconPill.vue";
 import { getTechBySlugs } from "~/lib/tech";
+import { readMinutes } from "~/lib/readTime";
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects", ({ data }) => {
@@ -27,6 +29,8 @@ const { project } = Astro.props;
 const techWithIcons = await getTechBySlugs(project.data.tags);
 
 const { Content } = await render(project);
+
+const minutes = readMinutes(project.data.tldr, project.body);
 ---
 
 <Layout
@@ -36,8 +40,11 @@ const { Content } = await render(project);
 >
   <article class="project">
     <header>
-      <p class="when">{project.data.when}</p>
-      <h1>{project.data.title}</h1>
+      <h1>
+        {project.data.icon && (
+          <Image class:list={["project-icon", `project-icon-${project.id}`]} src={project.data.icon} alt="" width={192} height={192} />
+        )}{project.data.title}
+      </h1>
       <ul class="tags">
         {techWithIcons.map((item, index) => <li class="tag">
           <IconPill
@@ -48,6 +55,10 @@ const { Content } = await render(project);
           />
         </li>)}
       </ul>
+      <p class="meta">
+        {project.data.when && <span>{project.data.when}</span>}
+        <span>{minutes} min read</span>
+      </p>
       <!-- <div class="stack">
       {project.data.stack ? <Tree tree={project.data.stack} /> : null}
     </div> -->
@@ -112,7 +123,8 @@ const { Content } = await render(project);
     a {
       @include highlight-link;
 
-      &[href^="http"]::after {
+      // No arrow on @handles and #issue links (see rehype-mention-links)
+      &[href^="http"]:not(.mention)::after {
         content: "↗";
         content: "↗" / "";
         font-size: 0.75em;
@@ -239,12 +251,17 @@ const { Content } = await render(project);
       font-size: 20px;
     }
   }
-  .when {
+  // Date and read time, on their own line below the tags, styled like the old date line
+  .meta {
+    display: flex;
+    margin-bottom: 3.5rem;
     color: $colour-muted;
     font-size: 0.5rem;
-    margin-left: 0.25em;
-    margin-bottom: 0.25rem;
-    // font-weight: 500;
+
+    span + span::before {
+      content: "·";
+      margin: 0 0.5em;
+    }
   }
   .stack {
     // margin-bottom: $spacing-lg;
@@ -255,7 +272,7 @@ const { Content } = await render(project);
   h1 {
     font-size: 1rem;
     font-weight: normal;
-    margin-bottom: 0.5rem !important;
+    margin-bottom: 1rem !important;
 
     @include breakpoint(sm) {
       font-size: 1.5rem;
@@ -267,6 +284,22 @@ const { Content } = await render(project);
     @include breakpoint(lg) {
       font-size: 2rem;
     }
+  }
+  // The project's icon sits inline before the title, so the title wraps beneath it
+  .project-icon {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-right: 0.3em;
+    border-radius: 0.22em;
+    object-fit: contain;
+    vertical-align: -0.025em;
+  }
+  .project-icon-acid-art {
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.15em;
+    vertical-align: -0.09em;
   }
   .info {
     // display: grid;
@@ -283,7 +316,7 @@ const { Content } = await render(project);
     display: flex;
     flex-wrap: wrap;
     gap: $spacing-xs;
-    margin-bottom: 3rem;
+    margin-bottom: 2.25rem;
     font-size: 0.75rem;
 
     @include breakpoint(sm) {
