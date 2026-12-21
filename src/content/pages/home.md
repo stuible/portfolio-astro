@@ -17,6 +17,7 @@ skills:
   # Tech shown on the /skills page but not on the landing page.
   exclude:
     - keystone
+    - swift
 projects:
   - pt-med
   - ed-wait-times

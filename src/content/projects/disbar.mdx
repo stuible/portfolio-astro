@@ -1,0 +1,214 @@
+---
+title: Disbar
+when: Winter 2026
+link: https://github.com/stuible/disbar
+subtitle: How I used agentic development to turn the internet's workarounds for an Apple nag into a streamlined solution
+tldr: macOS 27.3 forces a permanent "System & App Protection Override" indicator onto the menu bar of anyone who uses accessibility apps, with no way to turn it off. See the visual wart with the number 7 in it? I built Disbar to hide that. It's built on workarounds that tinkerers found on Reddit, Twitter and GitHub. I used a team of AI coding agents to experiment fast, keep what held up, and wrap it all in a friendly and cohesive onboarding flow.
+tldrImage:
+  src: ~/assets/images/projects/disbar/live-activity.webp
+  alt: "The right side of the macOS menu bar: the System & App Protection Override Live Activity, a dark pill with a blue icon and the number 7, next to the Bluetooth, Wi-Fi, battery and Control Center icons and the clock"
+enabled: true
+tags:
+  - swift
+  - agentic
+  - t3code
+stack:
+  - name: app
+    children:
+      - name: swift 6
+      - name: swiftui
+      - name: appkit
+      - name: private accessibility APIs
+  - name: distribution
+    children:
+      - name: developer id + notarization
+      - name: sparkle
+      - name: homebrew cask
+      - name: smappservice
+  - name: tooling
+    children:
+      - name: t3 code
+      - name: claude
+      - name: gemini
+      - name: codex
+      - name: figcraft
+      - name: icon composer
+---
+
+import setupWelcome from "~/assets/images/projects/disbar/setup-welcome.webp";
+import setupAccess from "~/assets/images/projects/disbar/setup-access.webp";
+import setupOpenPanel from "~/assets/images/projects/disbar/setup-open-panel.webp";
+import setupChoose from "~/assets/images/projects/disbar/setup-choose.webp";
+import mainWindow from "~/assets/images/projects/disbar/main-window.webp";
+
+# The Nanny State of Cupertino
+
+In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the notch. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback icon in the menu bar instead, which isn't much better.
+
+While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will lead to alert fatigue. We become no better protected, and are instead aesthetically assaulted by an unhelpful display of distrust from our Californian parents.
+
+[Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could, and I agreed with every word. Accessibility permissions are powerful, and a one-time warning would be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature.
+
+<Cards cols={2}>
+  <Card value="~1 week" icon="calendar">
+    From the first prompt to v1.6.0
+  </Card>
+  <Card value="6" icon="flask-conical">
+    Different workarounds tried and shipped or thrown away
+  </Card>
+  <Card value="370" icon="star">
+    GitHub stars from people who also hate this change
+  </Card>
+  <Card value="6,100+" icon="download">
+    Downloads across all releases in the first week
+  </Card>
+</Cards>
+
+# How I built it
+
+Almost all of the code was written by AI coding agents running in T3 Code. I used Gemini, Claude and Codex, often several at once on separate threads, and often with one reviewing another's work.
+
+That setup is what made the crowdsourced approach practical. When someone posted a new idea, I didn't have to spend an evening reading private headers. I could hand it to an agent, have a throwaway build in front of me within the hour, and decide from real behaviour whether it was worth keeping. Parallel threads meant one agent could chase a bug report while another prototyped the next workaround and a third reviewed the last change.
+
+# Standing on the shoulders of tinkerers
+
+I didn't discover the trick that makes Disbar work. Almost every technique in it came from someone else: a Reddit comment, a small GitHub project, a thread on X, an issue from a stranger. As soon as 27.3 shipped, a loose crowd of Mac tinkerers started poking at the indicator from every angle.
+
+What I brought was speed and polish. I turned each new idea into a working build within hours and tested it on real Macs. The workarounds that held up went into an app that someone who has never opened Terminal could install, understand and trust.
+
+<Cards cols={2}>
+  <Card icon="message-circle" title="Reddit">
+    [u/JBMLHHT](https://www.reddit.com/r/MacOSBeta/) found that the menu bar
+    icon follows ordinary Control Center preferences, which became the heart of
+    Disbar. Reddit also sent more people to the repo than every other source
+    combined.
+  </Card>
+  <Card icon="github" title="GitHub">
+    [consolelabs/hidden](https://github.com/consolelabs/hidden) pointed me to a
+    native hiding mechanism. Dimble showed how to watch the system log for new
+    Live Activities. [NoLive](https://github.com/syscl/NoLive) showed that Full
+    Disk Access wasn't needed.
+  </Card>
+  <Card icon="bug" title="The issue tracker">
+    17 issues and 9 pull requests in the first week. Users found bugs on Macs
+    I'll never touch, asked for the features that shaped v1.4 and v1.6, and
+    pushed back when I was wrong.
+  </Card>
+  <Card icon="newspaper" title="The press">
+    Daring Fireball framed the problem. 9to5Mac's Zac Hall tracked every
+    workaround, then covered Disbar twice.
+  </Card>
+</Cards>
+
+# Six workarounds in a week
+
+Each version of Disbar was an experiment, and some ideas lasted just a few hours.
+
+## 1. Disable the agent
+
+First, I used `launchctl` to disable the program that owns the icon. It worked until I logged out and SIP put it back. It lasted about twenty minutes.
+
+## 2. Paint over it
+
+If we couldn't remove it, maybe we could cover it with a tiny borderless window that sits on top of the icon and looks exactly like the menu bar behind it. I used ScreenCaptureKit to build a cover that idles at 4 Hz and bursts to 120 Hz when the menu bar changes. It was a ridiculous hack, and it shipped as v1.0.0 about an hour after my first prompt.
+
+## 3. Exam mode
+
+[consolelabs/hidden](https://github.com/consolelabs/hidden) led me to the private "assessment mode" macOS uses for exam apps. It hid the icon natively and became v1.1.0. Users quickly found the catch: it also hid Shortcuts (#1), Focus (#2), clock widgets (#3) and f.lux.
+
+## 4. Use the system's own settings
+
+The agent said there was no other workaround. Then I found one on Reddit: u/JBMLHHT discovered the icon follows the same "Allow in the Menu Bar" preference as every other Control Center icon.
+
+## 5. Watch, don't poll
+
+[Dimble](https://github.com/fif7y/dimble) showed that new Live Activities appear in the system log the moment they start. Watching the log instead of a timer cut hiding time from about a minute to a second or two. [@FirasAleem](https://github.com/FirasAleem) found macOS sometimes ignores the setting while reporting success (PR #9), so Disbar now reads it back from disk to confirm.
+
+## 6. Drop the permission that started it all
+
+As 9to5Mac noted, Disbar needed the very permission that triggers the indicator. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the icon could stay visible while Disbar claimed it was hidden (#25). In v1.6.0, Disbar watches the system log for the icon instead of looking at the menu bar, so Protection Override is recommended but no longer required.
+
+# Refining the experience
+
+The workarounds were the hard part technically. Making them feel trustworthy to a normal person was the hard part as a designer. Disbar edits hidden system preferences, asks for scary-sounding permissions, and sometimes restarts part of the menu bar. Every one of those things needed explaining.
+
+## A setup assistant, not a settings dump
+
+For the first few releases, I designed Disbar the way agents make it tempting to: describe a change, look at the build, describe another. Every window worked, and none of them were good. Agents are excellent at "make it look more like a Mac app" and terrible at knowing when it does. The design didn't get good until I stopped prompting at the app and started mocking it up.
+
+I used [FigCraft](https://github.com/storytold/figcraft), an open-source design and prototyping app written in Rust that works much like Figma. I converted Apple's official macOS 27 UI kit into a FigCraft library, so every button, switch and colour in my mockups was the real thing, in both light and dark mode.
+
+What made FigCraft fit the agentic workflow is its headless command-line interface. Agents could read and edit the design file directly, the same way they read code. One agent rebuilt the current SwiftUI screens as mockups so I could see them side by side. I rearranged them by hand until they felt right. Then another agent read the finished frames and built them in SwiftUI.
+
+Version 1.4 was the first release designed this way. It replaced a single window of toggles with a step-by-step setup assistant.
+
+<Figure
+  borderless
+  retina
+  src={setupWelcome}
+  alt="Step 1 of Disbar's setup assistant: Welcome to Disbar, with three points: Choose what you see, Trust the apps you use, and Keep your Mac protected"
+  caption="Step 1: what Disbar does, in three lines"
+/>
+
+## Asking for less
+
+From the start, Disbar asked for Full Disk Access, and I thought we required it. [@adinklotz](https://github.com/adinklotz) (#11), [@tcolling](https://github.com/tcolling) (#19) and [@njvack](https://github.com/njvack) pushed back. Then [@Ein-Tim](https://github.com/Ein-Tim) pointed out that NoLive edits the same files without it.
+
+The no-Full-Disk-Access flow worked on the first test, but it showed a new user a file picker full of long, unfamiliar filenames. I spent most of an afternoon iterating on just that step with an agent:
+
+1. **Explain before asking.** Each item on the Allow Access step says, in plain terms, which file Disbar needs and why, before any picker opens.
+2. **Preselect the answer.** Each Open panel opens with the right file or folder already selected, so the user only has to click **Allow**.
+3. **Walk through the permission.** Short instructions explain how to grant the System & App Protection Override permission.
+
+<Figure
+  borderless
+  retina
+  src={setupAccess}
+  alt="Step 2 of Disbar's setup assistant, Allow Access: menu bar settings allowed, an Allow button for Live Activity settings, and numbered steps for granting System & App Protection Override"
+  caption="Step 2: each file explained before any picker opens"
+/>
+
+<Figure
+  borderless
+  retina
+  src={setupOpenPanel}
+  alt="A macOS Open panel already in Control Center's Preferences folder, with the instruction: Click Allow to choose this Preferences folder. Disbar changes only Control Center's menu bar list."
+  caption="The Open panel arrives with the right folder already chosen, so it's one click"
+/>
+
+<Figure
+  borderless
+  retina
+  src={setupChoose}
+  alt="Step 3 of Disbar's setup assistant: Choose What You See, with menu bar previews for None, Menu Bar Icon and Live Activity, and an Open at login switch"
+  caption="Step 3: pick what macOS shows, previewed as a tiny menu bar"
+/>
+
+<Figure
+  borderless
+  retina
+  src={mainWindow}
+  alt="Disbar's main window: Disbar is enabled, the Protection Override Indicator picker is set to None, and settings file access and Protection Override are both allowed"
+  caption="The main window in v1.6.0, with the single indicator picker"
+/>
+
+# Am I Rick Rubin? (derogatory)
+
+As more software gets written by agents, it's fair to ask whether we are all becoming [Rick Rubin](https://www.tiktok.com/@60minutes/video/7189964392400833834?lang=en). Like a hospital patient given control of their own morphine drip, we now get to decide how much thinking to do ourselves during the development cycle. It can be tempting to offload everything to these new thinking machines, and the internet has a name for a person who forwards an AI's output without understanding it: a [meat proxy](https://meatproxy.me).
+
+My goal with Disbar was to be the human in the loop for the things people care about. Agents wrote most of the code, but the leads they chased, the claims they had to prove, and the experience they were building toward all came from me and contributors around the internet. At the end of the day, it was people who were going to be setting up and using this utility. I let computers worry about the implementation, and I sweated over the user interface details.
+
+# The internet noticed
+
+The same crowd that supplied the workarounds began to spread the word about the app.
+
+- **9to5Mac** first linked it in an update to [its how-to on hiding the indicator](https://9to5mac.com/2026/12/01/how-to-hide-the-new-macos-27-3-menu-bar-indicator/). It was cautious: "The downside? You have to give it full disk access. That feels like the wrong solution. Still, it works for now." That's fair, and it's part of why v1.5.0 exists.
+- Four days later, Zac Hall wrote a whole post on it, [How I hide the macOS 27.3 menu bar indicator](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
+- [iPhonote](https://www.iphonote.com/actu/391632/macos-27-3-masquer-icone-bleue-disbar) picked it up in French, along with a wave of aggregator sites.
+- [Omar Shahine](https://x.com/OmarShahine/status/2133215353023218083) on X: "Thank goodness for Disbar to turn of the nasty macOS 27.3 live activity."
+
+# Sherlock me daddy
+
+Disbar shouldn't need to exist. My real goal is for Apple to develop a permission system that treats its users like adults. In the Mac world, when Apple ships a feature that makes a third-party app redundant, it's called [getting Sherlocked](<https://en.wikipedia.org/wiki/Sherlock_(software)#Sherlocked_as_a_term>). Most developers dread it, but I yearn for it.
+
+Disbar is open source on [GitHub](https://github.com/stuible/disbar). Check it out if you are also allergic to the permanent black pill that has found its way into your menu bar.

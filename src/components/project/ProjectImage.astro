@@ -7,6 +7,12 @@ export interface Props {
   caption?: string;
   widths?: number[];
   sizes?: string;
+  // Drop the border and rounded corners, for images with their own edges
+  // such as macOS window screenshots.
+  borderless?: boolean;
+  // Never show the image larger than its real size, for Retina (2x)
+  // screenshots: caps the width at half the file's pixel width and centres it.
+  retina?: boolean;
 }
 
 // Defaults match the project content column: 708px from the lg breakpoint,
@@ -16,12 +22,17 @@ const {
   src,
   alt,
   caption,
+  borderless = false,
+  retina = false,
   widths = [800, 1200, 1512],
   sizes = "(min-width: 820px) 708px, (min-width: 600px) 488px, calc(100vw - 56px)",
 } = Astro.props;
 ---
 
-<figure>
+<figure
+  class:list={{ borderless, retina }}
+  style={retina ? `--max-width: ${src.width / 2}px` : undefined}
+>
   <Picture
     {src}
     {widths}
@@ -41,6 +52,16 @@ const {
       display: block;
       border: 1px solid #ebebeb;
       border-radius: 12px;
+    }
+
+    &.retina {
+      max-width: var(--max-width);
+      margin-inline: auto;
+    }
+
+    &.borderless :global(img) {
+      border: none;
+      border-radius: 0;
     }
   }
 
