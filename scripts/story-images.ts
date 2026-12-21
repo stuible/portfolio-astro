@@ -17,6 +17,7 @@ import { Renderer } from "@takumi-rs/core";
 import { createServer, type PluginOption } from "vite";
 import { parse } from "yaml";
 import type { Props as StoryProps } from "../src/components/social/Story.astro";
+import { readMinutes } from "../src/lib/readTime";
 
 interface Tech {
   slug: string;
@@ -30,8 +31,10 @@ interface Project {
   title: string;
   subtitle: string;
   when?: string;
+  tldr?: string;
   tags?: string[];
   enabled?: boolean;
+  body: string;
 }
 
 const root = resolve(import.meta.dirname, "..");
@@ -92,13 +95,15 @@ async function loadProjects(): Promise<Project[]> {
   const files = (await readdir(dir)).filter((x) => x.endsWith(".mdx"));
 
   return Promise.all(
-    files.map(async (file) => ({
-      ...frontmatter<Omit<Project, "slug">>(
-        await readFile(resolve(dir, file), "utf8"),
-        file
-      ),
-      slug: file.replace(/\.mdx$/, ""),
-    }))
+    files.map(async (file) => {
+      const source = await readFile(resolve(dir, file), "utf8");
+      return {
+        ...frontmatter<Omit<Project, "slug" | "body">>(source, file),
+        // Everything after the frontmatter, for the read time
+        body: source.replace(/^---\r?\n[\s\S]*?\r?\n---/, ""),
+        slug: file.replace(/\.mdx$/, ""),
+      };
+    })
   );
 }
 
@@ -189,10 +194,19 @@ try {
       return { name: item.name, icon: item.icon, colour: item.colour };
     });
 
+    // The project's icon (src/assets/project-icons/<slug>.png), if it has one
+    const iconFile = fromRoot("src/assets/project-icons", `${project.slug}.png`);
+    const icon = await readFile(iconFile)
+      .then((x) => dataUri(x, "image/png"))
+      .catch(() => undefined);
+
     const html = await renderStoryHtml({
       title: project.title,
+      icon,
+      slug: project.slug,
       subtitle: project.subtitle,
       when: project.when,
+      minutes: readMinutes(project.tldr, project.body),
       url: `stuible.com/project/${project.slug}`,
       logo,
       badges,

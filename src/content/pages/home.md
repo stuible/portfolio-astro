@@ -18,6 +18,8 @@ skills:
   exclude:
     - keystone
     - swift
+    - t3code
+    - agentic
 projects:
   - pt-med
   - ed-wait-times

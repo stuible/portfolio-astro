@@ -4,29 +4,39 @@ import StoryBadge, { type Props as Badge } from "./StoryBadge.astro";
 
 export interface Props {
   title: string;
+  /** The project icon as a data URI, shown inline before the title */
+  icon?: string;
+  /** The project's slug, for per-icon size tweaks */
+  slug?: string;
   subtitle: string;
   when?: string;
+  /** Read time of the writeup, in minutes */
+  minutes?: number;
   url: string;
   logo: string;
   badges: Badge[];
 }
 
-const { title, subtitle, when, url, logo, badges } = Astro.props;
+const { title, icon, slug, subtitle, when, minutes, url, logo, badges } = Astro.props;
 ---
 
 <div class="story">
   <img src={logo} width="200" height="62" alt="" />
   <div class="content">
-    {when && <div class="when">{when}</div>}
-    <div class="title">{title}</div>
+    <div class="title">
+      {icon && <img class:list={["project-icon", `project-icon-${slug}`]} src={icon} alt="" />}{title}
+    </div>
     <div class="subtitle">{subtitle}</div>
     {badges.length > 0 && <div class="badges">
       {badges.map((badge) => (
         <StoryBadge {...badge} />
       ))}
     </div>}
+    {(when || minutes) && <div class="meta">
+      {when && <span>{when}</span>}{when && minutes && <span class="dot">·</span>}{minutes && <span>{minutes} min read</span>}
+    </div>}
   </div>
-  <div class="url">{url}</div>
+  <div class="url"><span>{url}</span><svg class="arrow" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></div>
 </div>
 
 <style is:inline>
@@ -49,22 +59,47 @@ const { title, subtitle, when, url, logo, badges } = Astro.props;
     flex-direction: column;
   }
 
-  .when {
-    margin-bottom: 28px;
-    font-size: 40px;
+  /* Date and read time below the badges, as on the project page */
+  .meta {
+    margin-top: 88px;
+    font-size: 36px;
     color: #707070;
+    display: flex;
+  }
+
+  .meta .dot {
+    margin: 0 0.5em;
   }
 
   .title {
-    margin-bottom: 40px;
+    margin-bottom: 32px;
     font-size: 104px;
     font-weight: 500;
     line-height: 1.05;
     color: #000000;
   }
 
+  /* Inline before the title, like on the site: 0.75em, centred on the capitals */
+  .project-icon {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-right: 0.3em;
+    border-radius: 0.22em;
+    object-fit: contain;
+    vertical-align: -0.025em;
+  }
+
+  /* Acid Art's logo is a thin letterform, so it needs the extra size to read */
+  .project-icon-acid-art {
+    width: 0.9em;
+    height: 0.9em;
+    margin-right: 0.15em;
+    vertical-align: -0.09em;
+  }
+
   .subtitle {
-    margin-bottom: 64px;
+    margin-bottom: 48px;
     font-size: 48px;
     line-height: 1.35;
   }
@@ -101,8 +136,16 @@ const { title, subtitle, when, url, logo, badges } = Astro.props;
     border: 2px solid rgba(255, 255, 255, 0.4);
   }
 
+  /* A call to action, so it reads differently from the quiet date line */
   .url {
+    display: flex;
+    align-items: center;
     font-size: 36px;
-    color: #707070;
+    font-weight: 500;
+    color: #1a1a1a;
+  }
+
+  .url .arrow {
+    margin-left: 12px;
   }
 </style>
