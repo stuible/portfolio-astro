@@ -4,6 +4,7 @@ import { getCollection, getEntry, render } from "astro:content";
 import Layout from "~/layouts/Layout.astro";
 
 import ProjectsGrid from "~/components/project/ProjectsGrid.astro";
+import { getProjectsByIds } from "~/lib/projects";
 
 export async function getStaticPaths() {
   const projectLists = await getCollection("project-lists");
@@ -17,22 +18,10 @@ const projectListEntry = await getEntry("project-lists", projectListSlug!);
 if (!projectListEntry) {
   throw new Error(`Missing project list "${projectListSlug}"`);
 }
-const allProjects = await getCollection("projects");
-
-const projects = projectListEntry.data.projects.map((projectSlug) => {
-  const project = allProjects.find((x) => x.id === projectSlug);
-  if (!project) {
-    throw new Error(
-      `Project list "${projectListSlug}" references unknown project "${projectSlug}"`
-    );
-  }
-  if (!project.data.enabled) {
-    throw new Error(
-      `Project list "${projectListSlug}" references disabled project "${projectSlug}"`
-    );
-  }
-  return project;
-});
+const projects = await getProjectsByIds(
+  projectListEntry.data.projects,
+  `Project list "${projectListSlug}"`
+);
 
 const { Content } = await render(projectListEntry);
 ---

@@ -1,14 +1,11 @@
 ---
-import { getEntries } from "astro:content";
-
 import ProjectsGrid from "~/components/project/ProjectsGrid.astro";
 import { getHomeContent } from "~/lib/home";
+import { getProjectsByIds } from "~/lib/projects";
 
 const { projects: projectSlugs } = await getHomeContent();
 
-const projects = await getEntries(
-  projectSlugs.map((id) => ({ collection: "projects" as const, id }))
-);
+const projects = await getProjectsByIds(projectSlugs, "Homepage");
 ---
 
 <section class="section">

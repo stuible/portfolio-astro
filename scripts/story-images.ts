@@ -171,6 +171,10 @@ const projects = slugs.map((slug) => {
     console.error(`Unknown project "${slug}". Projects: ${available}`);
     process.exit(1);
   }
+  if (project.enabled === false) {
+    console.error(`Project "${slug}" is disabled. Projects: ${available}`);
+    process.exit(1);
+  }
   return project;
 });
 
@@ -195,7 +199,10 @@ try {
     });
 
     // The project's icon (src/assets/project-icons/<slug>.png), if it has one
-    const iconFile = fromRoot("src/assets/project-icons", `${project.slug}.png`);
+    const iconFile = fromRoot(
+      "src/assets/project-icons",
+      `${project.slug}.png`
+    );
     const icon = await readFile(iconFile)
       .then((x) => dataUri(x, "image/png"))
       .catch(() => undefined);
