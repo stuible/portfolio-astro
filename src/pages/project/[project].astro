@@ -273,23 +273,24 @@ const minutes = readMinutes(project.data.tldr, project.body);
     // margin-bottom: $spacing-lg;
   }
   header {
+    // The skill pills are sized from the title, so set its size here
+    --title-size: 1.4rem;
     margin-bottom: $spacing-md;
-  }
-  h1 {
-    font-size: 1rem;
-    font-weight: normal;
-    margin-bottom: 1rem !important;
 
     @include breakpoint(sm) {
-      font-size: 1.5rem;
+      --title-size: 1.5rem;
     }
-
     @include breakpoint(md) {
-      font-size: 1.6rem;
+      --title-size: 1.6rem;
     }
     @include breakpoint(lg) {
-      font-size: 2rem;
+      --title-size: 2rem;
     }
+  }
+  h1 {
+    font-size: var(--title-size);
+    font-weight: normal;
+    margin-bottom: 1rem !important;
   }
   // The project's icon sits inline before the title, so the title wraps beneath it
   .project-icon {
@@ -321,12 +322,13 @@ const minutes = readMinutes(project.data.tldr, project.body);
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: $spacing-xs;
+    gap: 0.5em;
     margin-bottom: 2.25rem;
-    font-size: 0.75rem;
+    // Half the title at every breakpoint, but never too small to read
+    font-size: max(0.8rem, var(--title-size) * 0.5);
 
-    @include breakpoint(sm) {
-      font-size: 1rem;
+    :global(.pill) {
+      padding-right: 0.5em;
     }
   }
   .link {
