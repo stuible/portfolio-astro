@@ -1,0 +1,62 @@
+---
+// Fades images in once they've loaded, instead of showing their alt text and
+// then popping. The script both hides images and reveals them, so without
+// JavaScript nothing is ever hidden. Goes in <head>, and stays inline, so it
+// runs before the first image is parsed. Images that load straight away, such
+// as cached ones, appear without a fade.
+---
+
+<script is:inline>
+  document.documentElement.dataset.fadeImages = "";
+
+  // Whether an image came from the cache, or so fast that it may as well have.
+  // Timed from the start of the request, as Safari reports a duration of 0 for
+  // every lazy image.
+  const loadedInstantly = (image) =>
+    performance
+      .getEntriesByName(image.currentSrc)
+      .every(
+        ({ startTime, transferSize, decodedBodySize }) =>
+          performance.now() - startTime < 100 ||
+          (transferSize === 0 && decodedBodySize > 0)
+      );
+
+  // Load and error events don't bubble, but they can be captured. That covers
+  // every image, including lazy ones and those added later by Vue.
+  for (const type of ["load", "error"]) {
+    document.addEventListener(
+      type,
+      ({ target }) => {
+        if (!(target instanceof HTMLImageElement)) return;
+        if (type === "load" && loadedInstantly(target)) {
+          target.dataset.loaded = "instantly";
+          return;
+        }
+        const reveal = () => (target.dataset.loaded = "");
+        // Wait for decoding too, or a large image can still pop in mid-fade.
+        // Broken images are revealed as well, to show their alt text.
+        target.decode().then(reveal, reveal);
+      },
+      true
+    );
+  }
+</script>
+
+<style is:global lang="scss">
+  // The sidebar's icons are left out: they have their own transitions
+  [data-fade-images] :is(main, footer) img {
+    transition: opacity 0.2s ease-out;
+
+    &:not([data-loaded]) {
+      opacity: 0;
+    }
+
+    &[data-loaded="instantly"] {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+</style>

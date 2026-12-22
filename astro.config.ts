@@ -5,13 +5,14 @@ const __dirname = dirname(__filename);
 import { defineConfig } from "astro/config";
 
 import vue from "@astrojs/vue";
+import subsetFonts from "./src/lib/subset-fonts.ts";
 
 // https://astro.build/config
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import behead from "remark-behead";
 import rehypeExternalLinks from "rehype-external-links";
-import rehypeMentionLinks from "./src/lib/rehype-mention-links.mjs";
+import rehypeMentionLinks from "./src/lib/rehype-mention-links.ts";
 import { unified } from "@astrojs/markdown-remark";
 import icon from "astro-icon";
 
@@ -46,6 +47,7 @@ export default defineConfig({
   integrations: [
     vue(),
     mdx(),
+    subsetFonts(),
     sitemap({
       // Custom project lists are for sending to specific clients, not search
       filter: (page) => !/\/projects\/[^/]+\/$/.test(new URL(page).pathname),

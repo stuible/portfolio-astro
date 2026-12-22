@@ -1,6 +1,6 @@
 {
   "trailingComma": "es5",
-  "plugins": ["prettier-plugin-astro", "./prettier-plugin-mdx.mjs"],
+  "plugins": ["prettier-plugin-astro", "./prettier-plugin-mdx.ts"],
   "overrides": [
     {
       "files": "*.astro",

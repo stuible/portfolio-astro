@@ -1,0 +1,4 @@
+# Astro puts a hash of each file's content in its name here, so a cached copy is
+# never out of date. Without this, browsers check every file again on each page.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

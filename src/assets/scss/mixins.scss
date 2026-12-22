@@ -1,5 +1,5 @@
 // Text styles shared by the classes in design-system.scss and by components.
-// astro.config.mjs adds this file to every style block, so it must only contain
+// astro.config.ts adds this file to every style block, so it must only contain
 // mixins: any actual CSS rule here would be repeated once per component.
 @use "breakpoints";
 @use "variables";

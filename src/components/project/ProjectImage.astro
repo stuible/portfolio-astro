@@ -5,8 +5,6 @@ export interface Props {
   src: ImageMetadata;
   alt: string;
   caption?: string;
-  widths?: number[];
-  sizes?: string;
   // Drop the border and rounded corners, for images with their own edges
   // such as macOS window screenshots.
   borderless?: boolean;
@@ -15,18 +13,13 @@ export interface Props {
   retina?: boolean;
 }
 
-// Defaults match the project content column: 708px from the lg breakpoint,
-// 488px from md, and the viewport minus page gutters below that. The widths
-// cover that column at 1x and 2x pixel density.
-const {
-  src,
-  alt,
-  caption,
-  borderless = false,
-  retina = false,
-  widths = [800, 1200, 1512],
-  sizes = "(min-width: 820px) 708px, (min-width: 600px) 488px, calc(100vw - 56px)",
-} = Astro.props;
+const { src, alt, caption, borderless = false, retina = false } = Astro.props;
+
+// The project content column is 708px wide from the lg breakpoint, 488px from
+// md, and the viewport minus page gutters below that. Astro's constrained
+// layout generates the srcset from this width, up to 2x pixel density.
+const width = Math.min(708, retina ? src.width / 2 : src.width);
+const sizes = `(min-width: 820px) ${width}px, (min-width: 600px) 488px, calc(100vw - 56px)`;
 ---
 
 <figure
@@ -35,7 +28,8 @@ const {
 >
   <Picture
     {src}
-    {widths}
+    {width}
+    layout="constrained"
     {sizes}
     formats={["avif", "webp"]}
     {alt}
@@ -48,10 +42,18 @@ const {
   figure {
     margin: 0 0 1.5rem;
 
-    :global(img) {
+    // The frame is on the picture, so it holds the image's place while it loads
+    :global(picture) {
       display: block;
+      overflow: hidden;
       border: 1px solid #ebebeb;
       border-radius: 12px;
+      background: #f7f7f7;
+    }
+
+    :global(img) {
+      display: block;
+      width: 100%;
     }
 
     &.retina {
@@ -59,9 +61,10 @@ const {
       margin-inline: auto;
     }
 
-    &.borderless :global(img) {
+    &.borderless :global(picture) {
       border: none;
       border-radius: 0;
+      background: none;
     }
   }
 

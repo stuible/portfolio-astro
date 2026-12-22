@@ -31,8 +31,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@babel/parser": "^7.29.21",
+    "@types/hast": "^3.0.5",
+    "@types/subset-font": "^2.3.0",
+    "entities": "^9.0.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "subset-font": "^2.10.0",
     "takumi-js": "^2.23.2",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

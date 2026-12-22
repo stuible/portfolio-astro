@@ -19,11 +19,8 @@
 
 @font-face {
   font-family: "Graphik";
-  src:
-    local("Graphik Medium"),
-    local("Graphik-Medium"),
-    url("~/assets/fonts/graphik/Graphik-Medium.woff2") format("woff2"),
-    url("~/assets/fonts/graphik/Graphik-Medium.woff") format("woff");
+  font-display: swap;
+  src: url("~/assets/fonts/graphik/Graphik-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
 }
@@ -39,6 +36,7 @@
 
 @font-face {
   font-family: "Graphik";
+  font-display: swap;
   src:
     local("Graphik Semibold"),
     local("Graphik-Semibold"),
@@ -77,17 +75,15 @@
 
 @font-face {
   font-family: "Graphik";
-  src:
-    local("Graphik Light"),
-    local("Graphik-Light"),
-    url("~/assets/fonts/graphik/Graphik-Light.woff2") format("woff2"),
-    url("~/assets/fonts/graphik/Graphik-Light.woff") format("woff");
+  font-display: swap;
+  src: url("~/assets/fonts/graphik/Graphik-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Graphik";
+  font-display: swap;
   src:
     local("Graphik Bold"),
     local("Graphik-Bold"),
@@ -99,11 +95,8 @@
 
 @font-face {
   font-family: "Graphik";
-  src:
-    local("Graphik Regular"),
-    local("Graphik-Regular"),
-    url("~/assets/fonts/graphik/Graphik-Regular.woff2") format("woff2"),
-    url("~/assets/fonts/graphik/Graphik-Regular.woff") format("woff");
+  font-display: swap;
+  src: url("~/assets/fonts/graphik/Graphik-Regular.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
 }

@@ -1,6 +1,4 @@
-<svg width="48" height="16" viewBox="0 0 48 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<!-- A 2px line at small sizes (the footer), slightly heavier when larger (the sidebar) -->
-<style>path{stroke:#000;stroke-width:2}@media (min-width:60px){path{stroke-width:2.35}}</style>
+<svg width="48" height="16" viewBox="0 0 48 16" fill="none" stroke="#000" stroke-width="2.35" xmlns="http://www.w3.org/2000/svg">
 <path d="M22 8H4.2a3 3 0 0 1 0-6h.5"/>
 <path d="M26 8h17.8a3 3 0 0 1 0 6h-.5"/>
 </svg>

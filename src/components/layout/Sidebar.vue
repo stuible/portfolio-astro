@@ -6,16 +6,36 @@
         @enter-cancelled="onEnterCancel"
         @leave-cancelled=""
       >
-        <img
+        <span
           v-if="currentIcon == 'logo'"
           ref="logo"
-          src="/logo-sideways.svg"
+          class="logo"
+          aria-hidden="true"
+        >
+          <slot />
+        </span>
+        <NowClock v-else-if="currentIcon == 'now'" class="now-clock" />
+        <img
+          v-else-if="currentIcon == 'skills'"
+          src="/code.svg"
+          width="68"
+          height="35"
           alt=""
         />
-        <NowClock v-else-if="currentIcon == 'now'" class="now-clock" />
-        <img v-else-if="currentIcon == 'skills'" src="/code.svg" alt="" />
-        <img v-else-if="currentIcon == 'tech'" src="/hammer.svg" alt="" />
-        <img v-else-if="currentIcon == 'work'" src="/hammer.svg" alt="" />
+        <img
+          v-else-if="currentIcon == 'tech'"
+          src="/hammer.svg"
+          width="77"
+          height="15"
+          alt=""
+        />
+        <img
+          v-else-if="currentIcon == 'work'"
+          src="/hammer.svg"
+          width="77"
+          height="15"
+          alt=""
+        />
         <div v-else-if="currentIcon == 'projects'">―</div>
         <div v-else-if="currentIcon == 'project'">=</div>
       </transition>
@@ -34,11 +54,11 @@ type SidebarIcon =
 
 const currentIcon = shallowRef<SidebarIcon>("logo");
 const icon = shallowRef<HTMLElement | null>(null);
-const logo = shallowRef<HTMLElement | null>(null);
+const logo = shallowRef<HTMLSpanElement | null>(null);
 // Swap icons counterclockwise when scrolling up
 const reverseSwap = shallowRef(false);
 let lastSwapScrollY = 0;
-const iconPaths = ["/logo-sideways.svg", "/code.svg", "/hammer.svg"];
+const iconPaths = ["/code.svg", "/hammer.svg"];
 const validIcons = new Set<SidebarIcon>([
   "logo",
   "now",
@@ -155,7 +175,9 @@ onBeforeUnmount(() => {
     align-items: center;
   }
 
-  img {
+  img,
+  .logo,
+  .logo :deep(svg) {
     width: 100%;
     height: 100%;
     display: block;

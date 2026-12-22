@@ -8,8 +8,6 @@
 // Variables and Colours
 @use "variables";
 
-@use "fonts";
-
 @use "resets";
 
 // Breakpoints & Layout
@@ -19,7 +17,6 @@
 @use "design-system";
 
 html {
-  font-family: system-ui, sans-serif;
   word-spacing: 0.01em;
 
   box-sizing: border-box;

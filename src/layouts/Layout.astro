@@ -1,9 +1,12 @@
 ---
 import "~/assets/scss/_base.scss";
+import "~/assets/scss/fonts.scss";
 
 import { SEO } from "astro-seo";
-import { Image } from "astro:assets";
+import Umbrella from "~/../public/logo-umbrella.svg";
 
+import ImageFade from "../components/layout/ImageFade.astro";
+import Logo from "~/../public/logo-sideways.svg";
 import Sidebar from "../components/layout/Sidebar.vue";
 import Tooltip from "~/components/global/Tooltip.vue";
 
@@ -68,6 +71,7 @@ const TitleWrapper = h1Title ? "h1" : "div";
         link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
       }}
     />
+    <ImageFade />
     <script
       is:inline
       defer
@@ -84,7 +88,9 @@ const TitleWrapper = h1Title ? "h1" : "div";
     <div class="container layout-container">
       {/* Left */}
       <nav class="left" aria-label="Site">
-        <Sidebar client:load />
+        <Sidebar client:load>
+          <Logo />
+        </Sidebar>
       </nav>
       {/* Center */}
       <div class="center">
@@ -110,11 +116,7 @@ const TitleWrapper = h1Title ? "h1" : "div";
                 triggers={["hover", "focus", "touch"]}
               >
                 <div class="image">
-                  <Image
-                    src={import("~/../public/logo-sideways.svg")}
-                    alt="Josh Stuible"
-                    class="logo"
-                  />
+                  <Logo role="img" aria-label="Josh Stuible" />
                 </div>
                 <div slot="popper">Josh Stuible</div>
               </Tooltip>
@@ -126,11 +128,7 @@ const TitleWrapper = h1Title ? "h1" : "div";
                 triggers={["hover", "focus", "touch"]}
               >
                 <div class="image">
-                  <Image
-                    src={import("~/../public/logo-umbrella.svg")}
-                    alt="Vancouver"
-                    class="umbrella"
-                  />
+                  <Umbrella role="img" aria-label="Vancouver" />
                 </div>
                 <div slot="popper">Vancouver</div>
               </Tooltip>
@@ -211,17 +209,12 @@ const TitleWrapper = h1Title ? "h1" : "div";
           padding: 0.25em 0.75em;
           height: 100%;
         }
-        img {
-          height: auto;
+        .image svg {
+          display: block;
+          flex: none;
+          height: 16px;
+          width: auto;
           margin-top: 2px;
-
-          &.logo {
-            // The size the logo is drawn at, so its strokes stay crisp
-            width: 48px;
-          }
-          &.umbrella {
-            width: 50px;
-          }
         }
       }
     </style>

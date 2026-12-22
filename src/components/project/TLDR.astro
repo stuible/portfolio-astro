@@ -12,7 +12,9 @@ const { text, image } = Astro.props;
 
 <section class="tldr">
   <h2 class="section-title">tl;dr</h2>
-  {image && <Image class="tldr-image" src={image.src} alt={image.alt} />}
+  {image && (
+    <Image class="tldr-image" src={image.src} alt={image.alt} priority />
+  )}
   <p>{text}</p>
 </section>
 
