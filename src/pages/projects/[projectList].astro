@@ -42,7 +42,7 @@ const { Content } = await render(projectListEntry);
   description={`${projectListEntry.data.title}: selected case studies by Josh Stuible.`}
   noindex
 >
-  <article class="portoflio:article">
+  <article class="portfolio:article">
     <h1>{projectListEntry.data.title}</h1>
     <Content />
   </article>
@@ -50,7 +50,7 @@ const { Content } = await render(projectListEntry);
 </Layout>
 
 <style lang="scss" is:global>
-  .portoflio\:article {
+  .portfolio\:article {
     font-size: 20px;
     font-weight: 300;
 
