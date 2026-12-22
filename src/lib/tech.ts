@@ -1,10 +1,17 @@
 import { getEntry } from "astro:content";
 
-const icons = Object.values(
-  import.meta.glob<{ default: { src: string } }>("~/assets/icons/*.svg", {
-    eager: true,
-  })
-).map((x) => x.default.src);
+// Icon URLs by file name. Built URLs can't be searched for the name instead:
+// they all start with /_astro/, so "astro" would match every icon.
+const icons = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: { src: string } }>("~/assets/icons/*.svg", {
+      eager: true,
+    })
+  ).map(([path, icon]) => [
+    path.split("/").pop()!.replace(".svg", ""),
+    icon.default.src,
+  ])
+);
 
 /**
  * All tech from `src/content/categories/tech.md`, with each item's icon
@@ -20,7 +27,7 @@ export async function getTechWithIcons() {
 
   return (entry.data.tech as any[]).map((item) => ({
     ...item,
-    icon: icons.find((x) => x.includes(item.icon)),
+    icon: icons[item.icon],
   }));
 }
 
