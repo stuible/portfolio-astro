@@ -10,6 +10,8 @@ import vue from "@astrojs/vue";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import behead from "remark-behead";
+import rehypeExternalLinks from "rehype-external-links";
+import rehypeMentionLinks from "./src/lib/rehype-mention-links.mjs";
 import { unified } from "@astrojs/markdown-remark";
 import icon from "astro-icon";
 
@@ -59,6 +61,14 @@ export default defineConfig({
             depth: 1,
           },
         ],
+      ],
+      // Open links to other sites in a new tab
+      rehypePlugins: [
+        [
+          rehypeExternalLinks,
+          { target: "_blank", rel: ["noopener", "noreferrer"] },
+        ],
+        rehypeMentionLinks,
       ],
     }),
   },
