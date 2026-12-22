@@ -41,14 +41,16 @@ import setupAccess from "~/assets/images/projects/disbar/setup-access.webp";
 import setupOpenPanel from "~/assets/images/projects/disbar/setup-open-panel.webp";
 import setupChoose from "~/assets/images/projects/disbar/setup-choose.webp";
 import mainWindow from "~/assets/images/projects/disbar/main-window.webp";
+import thumbLiveActivity from "~/assets/images/projects/disbar/thumb-live-activity.webp";
+import thumbFallbackIcon from "~/assets/images/projects/disbar/thumb-fallback-icon.webp";
 
 # The Nanny State of Cupertino
 
-In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the menu bar. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback icon in the menu bar instead, which isn't much better.
+In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the menu bar. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback menu bar item instead, which isn't much better.
 
 While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will inevitably lead to [alert fatigue](https://www.ibm.com/think/topics/alert-fatigue). We become no better protected, and are instead aesthetically assaulted by the unhelpful wart of distrust from our Californian overlords.
 
-[Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could but I will say this: Accessibility permissions are powerful, and some sort of warning system could be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature and I was highly motivated to remove it.
+[Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could, but I will say this: Accessibility permissions are powerful, and some sort of warning system could be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature. The moment I saw that pill in my menu bar, I knew I wanted it gone, and I got straight to work on removing it.
 
 <Cards cols={2}>
   <Card value="~1 week" icon="calendar">
@@ -100,23 +102,28 @@ What I brought was user experience and polish. I turned each new idea into a wor
 
 # Six workarounds in a week
 
-Each version of Disbar was an experiment, and some ideas lasted just a few hours.
+Getting rid of the indicator really means getting rid of two things:
+
+1. **The Live Activity <Thumb src={thumbLiveActivity} alt="A black pill with a blue icon and the number 7" />** macOS lets you hide it, but only by manually turning it off for every application that uses the permission.
+2. **The fallback menu bar item <Thumb src={thumbFallbackIcon} alt="A small dark menu bar icon of stacked layers with a pointer" />** The smaller menu bar icon that appears once every pill is turned off. However, macOS gives you no way to remove it.
+
+Hide the first and you get the second, so Disbar has to deal with both. The fallback menu bar item was the stubborn one, and it's what most of these workarounds were fighting. Each version of Disbar was an experiment, and some ideas lasted just a few hours.
 
 ## 1. Disable the agent
 
-First, I used `launchctl` to disable the program that owns the icon. It worked until I logged out and SIP put it back. It lasted about twenty minutes.
+First, I used `launchctl` to disable the program that owns the fallback menu bar item. It worked until I logged out and SIP put it back. It lasted about twenty minutes.
 
 ## 2. Paint over it
 
-If we couldn't remove it, I thought maybe we could cover it with a tiny borderless window that sits on top of the icon and looks exactly like the menu bar behind it. I used ScreenCaptureKit to build a cover that idles at 4 Hz and bursts to 120 Hz when the menu bar changes. It was a ridiculous hack, but it shipped as my v1.0.0 about an hour after my first prompt.
+If we couldn't remove it, I thought maybe we could cover it with a tiny borderless window that sits on top of the fallback menu bar item and looks exactly like the menu bar behind it. I used ScreenCaptureKit to build a cover that idles at 4 Hz and bursts to 120 Hz when the menu bar changes. It was a ridiculous hack, but it shipped as my v1.0.0 about an hour after my first prompt.
 
 ## 3. Exam mode
 
-[consolelabs/hidden](https://github.com/consolelabs/hidden) led me to the private "assessment mode" macOS uses for exam apps. It hid the icon natively and became v1.1.0. Early testers quickly found the catch: it also hid other menu bar items like Shortcuts ([#1](https://github.com/stuible/disbar/issues/1)), Fast User Switching ([#2](https://github.com/stuible/disbar/issues/2)), and f.lux.
+[consolelabs/hidden](https://github.com/consolelabs/hidden) led me to the private "assessment mode" macOS uses for exam apps. It hid the fallback menu bar item natively and became v1.1.0. Early testers quickly found the catch: it also hid other menu bar items like Shortcuts ([#1](https://github.com/stuible/disbar/issues/1)), Fast User Switching ([#2](https://github.com/stuible/disbar/issues/2)), and f.lux.
 
 ## 4. Use the system's own settings
 
-Then I found one on Reddit: u/JBMLHHT discovered the icon follows the same "Allow in the Menu Bar" preference as every other Control Center icon.
+Then I found one on Reddit: u/JBMLHHT discovered the fallback menu bar item follows the same "Allow in the Menu Bar" preference as every other Control Center icon.
 
 ## 5. Watch, don't poll
 
@@ -124,36 +131,11 @@ Then I found one on Reddit: u/JBMLHHT discovered the icon follows the same "Allo
 
 ## 6. Drop the permission that started it all
 
-Disbar relied on the very permission that triggers the indicator, an irony 9to5Mac pointed out. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the icon could stay visible while Disbar claimed it was hidden ([#25](https://github.com/stuible/disbar/issues/25)). In v1.6.0, Disbar watches the system log for the icon instead of looking at the menu bar, so Protection Override is recommended but no longer required.
+Disbar relied on the very permission that triggers the indicator, an irony 9to5Mac pointed out. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the fallback item could stay visible while Disbar claimed it was hidden ([#25](https://github.com/stuible/disbar/issues/25)). In v1.6.0, Disbar watches the system log for the item instead of looking at the menu bar, so Protection Override is recommended but no longer required.
 
-# Turning habits into skills
+## What survived
 
-By the end of the first week, I noticed I was typing the same instructions into every new thread. Check that the bug is real before replying. Credit the contributor on the commit. Don't publish a release until I've tested the update. Each new agent started from zero, and I kept repeating the rules it had broken last time.
-
-So I wrote them down as [agent skills](https://github.com/stuible/disbar/tree/main/.agents/skills): short instruction files that an agent loads whenever a task matches. Disbar has four of its own:
-
-<Cards cols={2}>
-  <Card icon="bug" title="triage-issues">
-    Reproduce or disprove each report before anyone replies or writes code.
-    Reporters often diagnose their own problem, and sometimes they're wrong.
-  </Card>
-  <Card icon="git-pull-request" title="review-pr">
-    One independent reviewer, evidence for every finding, and a reason for
-    every finding that gets dropped.
-  </Card>
-  <Card icon="heart-handshake" title="adopt-pr">
-    Fold a contributor's PR, or an idea from a project like NoLive, into
-    Disbar, and credit the author on every commit that uses their work.
-  </Card>
-  <Card icon="rocket" title="release">
-    Prepare, publish and follow up a release in three phases, stopping after
-    the first so I can test the update myself.
-  </Card>
-</Cards>
-
-The skills carry the lessons from the week. The adoption skill, for example, insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
-
-Two community skills cover the Swift itself: Antoine van der Lee's [Swift Concurrency skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill) and Paul Hudson's [SwiftUI Pro](https://github.com/twostraws/SwiftUI-Agent-Skill). Both are pinned to a specific commit in the repo. The skills live in one folder that Claude, Codex and Gemini all read, so every agent works the same way regardless of model.
+The first three ideas are gone, and Disbar today is a combination of the last three. It changes two of macOS's own settings: one turns off the Live Activity for each app, and the other removes the fallback menu bar item. Then it watches the system log and steps back in when macOS brings either one back, like after a restart or when a new app starts using the permission. There's no cover window, no exam mode and no patched system files, just settings Apple could have given us a switch for.
 
 # Refining the experience
 
@@ -203,6 +185,16 @@ The no-Full-Disk-Access flow worked on the first test, but it showed a new user 
   caption="The Open panel arrives with the right folder already chosen, so it's one click"
 />
 
+That became v1.5.0. Disbar no longer needs Full Disk Access, only the two settings files it changes. An app that exists because of an overbearing permission prompt shouldn't ask for more permission than it needs, and it took a few strangers in an issue tracker to hold me to that.
+
+## Making the alert matter
+
+Hiding a security indicator sounds like a step backwards for security, and if hiding was all Disbar did, that would be a fair criticism. But I think Disbar can improve on Apple's model. Apple's indicator is always on, so it looks much the same whether it's reporting the window manager I've used for years or something I've never heard of. An alert that never changes is one you learn to ignore.
+
+Disbar lets you mark the apps you know as trusted and show the indicator only for untrusted ones. Your everyday tools stay quiet, and when an unfamiliar app starts using the permission, the indicator appears. Now it means something: an app you haven't vouched for has this kind of access to your Mac, and it's worth a look. That's the opposite of alert fatigue. [@tapariapurv](https://github.com/tapariapurv) proposed the idea in PR [#23](https://github.com/stuible/disbar/pull/23), and it shaped the design of v1.6.0.
+
+You can still choose to see nothing at all. It's your computer.
+
 <Figure
   borderless
   retina
@@ -219,6 +211,35 @@ The no-Full-Disk-Access flow worked on the first test, but it showed a new user 
   caption="The main window in v1.6.0, with the single indicator picker"
 />
 
+# Turning habits into skills
+
+By the end of the first week, I noticed I was typing the same instructions into every new thread. Check that the bug is real before replying. Credit the contributor on the commit. Don't publish a release until I've tested the update. Each new agent started from zero, and I kept repeating the rules it had broken last time.
+
+So I wrote them down as [agent skills](https://github.com/stuible/disbar/tree/main/.agents/skills): short instruction files that an agent loads whenever a task matches. Disbar has four of its own:
+
+<Cards cols={2}>
+  <Card icon="bug" title="triage-issues">
+    Reproduce or disprove each report before anyone replies or writes code.
+    Reporters often diagnose their own problem, and sometimes they're wrong.
+  </Card>
+  <Card icon="git-pull-request" title="review-pr">
+    One independent reviewer, evidence for every finding, and a reason for
+    every finding that gets dropped.
+  </Card>
+  <Card icon="heart-handshake" title="adopt-pr">
+    Fold a contributor's PR, or an idea from a project like NoLive, into
+    Disbar, and credit the author on every commit that uses their work.
+  </Card>
+  <Card icon="rocket" title="release">
+    Prepare, publish and follow up a release in three phases, stopping after
+    the first so I can test the update myself.
+  </Card>
+</Cards>
+
+The skills carry the lessons from the week. The adoption skill, for example, insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
+
+Two community skills cover the Swift itself: Antoine van der Lee's [Swift Concurrency skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill) and Paul Hudson's [SwiftUI Pro](https://github.com/twostraws/SwiftUI-Agent-Skill). Both are pinned to a specific commit in the repo. The skills live in one folder that Claude, Codex and Gemini all read, so every agent works the same way regardless of model.
+
 # Am I Rick Rubin? (derogatory)
 
 As more software gets written by agents, it's fair to ask whether we are all becoming [Rick Rubin](https://www.tiktok.com/@60minutes/video/7189964392400833834?lang=en). Like a hospital patient given control of their own morphine drip, we now get to decide how much cognition to employ during the development cycle. It can be tempting to offload everything to these new thinking machines, and the internet has a name for a person who forwards an AI's output without understanding it: a [meat proxy](https://meatproxy.me). I made a point of understanding and testing every strategy we tried, and weighing the pros and cons of each before deciding which one to ship. This was a conscious effort, however, and it's a little unsettling how easy it is to drift into a state of blissful ignorance. Documented processes help with this.
@@ -230,7 +251,7 @@ Ultimately, my goal with Disbar was to be the human in the loop for the things h
 The same crowd that supplied the workarounds began to spread the word about the app.
 
 - **9to5Mac** first linked it in an update to [its how-to on hiding the indicator](https://9to5mac.com/2026/12/01/how-to-hide-the-new-macos-27-3-menu-bar-indicator/). It was cautious: "The downside? You have to give it full disk access. That feels like the wrong solution. That's the problem this annoying icon is trying to solve. Still, it works for now." That's fair, and it's part of why v1.5.0 exists.
-- Five days later, Zac Hall wrote a whole post on it, [How I hide the macOS 27.3 menu bar indicator](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
+- Five days later, Zac Hall wrote a whole post on it, [Here's how I'm keeping the new macOS 27.3 menu bar indicator hidden](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
 - [iPhonote](https://www.iphonote.com/actu/391632/macos-27-3-masquer-icone-bleue-disbar) picked it up in French, along with a wave of aggregator sites.
 - [Omar Shahine](https://x.com/OmarShahine/status/2133215353023218083) on X: "Thank goodness for Disbar to turn of the nasty macOS 27.3 live activity."
 
