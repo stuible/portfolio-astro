@@ -3,7 +3,7 @@ title: Disbar
 icon: ../../assets/project-icons/disbar.png
 when: Winter 2026
 link: https://github.com/stuible/disbar
-subtitle: How I used agentic development to turn the internet's workarounds for an Apple nag into a streamlined solution
+subtitle: How I used agentic development to fix Apple's misguided new security feature through crowdsourcing
 tldr: macOS 27.3 forces a permanent "System & App Protection Override" indicator onto the menu bar of anyone who uses accessibility apps, with no way to turn it off. See the black pill with the number 7 in it? I created Disbar to hide that. It's built on workarounds that tinkerers found on Reddit, Twitter and GitHub. I used a team of AI coding agents to experiment with different solutions, keep the winners, and wrap it all in a friendly onboarding flow.
 tldrImage:
   src: ~/assets/images/projects/disbar/live-activity.webp
@@ -48,9 +48,9 @@ import thumbFallbackIcon from "~/assets/images/projects/disbar/thumb-fallback-ic
 
 In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the menu bar. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback menu bar item instead, which isn't much better.
 
-While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will inevitably lead to [alert fatigue](https://www.ibm.com/think/topics/alert-fatigue). We become no better protected, and are instead aesthetically assaulted by the unhelpful wart of distrust from our Californian overlords.
+While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will inevitably lead to [alert fatigue](https://www.ibm.com/think/topics/alert-fatigue). We become no better protected, and are instead aesthetically assaulted by our Californian overlords.
 
-[Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could, but I will say this: Accessibility permissions are powerful, and some sort of warning system could be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature. The moment I saw that pill in my menu bar, I knew I wanted it gone, and I got straight to work on removing it.
+[Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could, but I will say this: Accessibility permissions are powerful, and some sort of warning system could be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature. The moment I saw that pill (wart) in my menu bar, I knew I wanted it gone, and I got straight to work on removing it.
 
 <Cards cols={2}>
   <Card value="~1 week" icon="calendar">
