@@ -5,6 +5,8 @@ import { getHomeContent } from "~/lib/home";
 import { getLatestCommit, getLatestPlaylistTracks } from "~/lib/now";
 
 const { thought } = await getHomeContent();
+// Paths on this site open in the same tab, without the external arrow
+const thoughtIsExternal = !thought.url?.startsWith("/");
 
 const githubOwner = "stuible";
 
@@ -36,8 +38,13 @@ const refreshedAt = new Date().toISOString();
       </div>
       <blockquote>
         {thought.url ? (
-          <a href={thought.url} target="_blank" rel="noreferrer">
-            “{thought.text}” <span aria-hidden="true">↗</span>
+          <a
+            href={thought.url}
+            target={thoughtIsExternal ? "_blank" : undefined}
+            rel={thoughtIsExternal ? "noreferrer" : undefined}
+          >
+            “{thought.text}”
+            {thoughtIsExternal && <span aria-hidden="true">↗</span>}
           </a>
         ) : (
           <>“{thought.text}”</>

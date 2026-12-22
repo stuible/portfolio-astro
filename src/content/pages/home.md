@@ -7,7 +7,7 @@ bio: >-
   expertise that spans beyond the full stack.
 thought:
   text: Resisting the Apple nanny state
-  url: https://stuible.com/project/disbar
+  url: /project/disbar
   updatedAt: "2026-12-21"
 skills:
   body: >-
