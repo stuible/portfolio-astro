@@ -71,11 +71,11 @@ While I believe Apple's intent is benevolent, showing users a permanent badge th
 
 Almost all of the code was written by AI coding agents running in T3 Code. I used Gemini, Claude and Codex, often several at once on separate threads, and often with one reviewing another's work.
 
-That setup is what made the crowdsourced approach practical. When someone posted a new idea, I didn't have to spend an evening reading private headers. I could hand it to an agent, have a throwaway build in front of me within the hour, and decide from real behaviour whether it was worth keeping. Parallel threads meant one agent could chase a bug report while another prototyped the next workaround and a third reviewed the last change.
+I couldn't have kept up with everyone's ideas otherwise. When someone posted a new idea, I didn't have to spend an evening reading private headers. I could hand it to an agent, have a throwaway build in front of me within the hour, and decide from real behaviour whether it was worth keeping. Parallel threads meant one agent could chase a bug report while another prototyped the next workaround and a third reviewed the last change.
 
 # Standing on the shoulders of tinkerers
 
-I didn't discover the trick that makes Disbar work. Almost every technique in it came from someone else: a Reddit comment, a small GitHub project, a thread on X, an issue from a stranger. As soon as 27.3 shipped, a loose crowd of Mac tinkerers started poking at the indicator from every angle.
+I didn't discover the trick that makes Disbar work. Almost every technique in it came from someone else: a Reddit comment, a small GitHub project, a thread on X, an issue from a stranger. By the time 27.3 shipped, people were already trying to get rid of the indicator.
 
 What I brought was user experience and polish. I turned each new idea into a working build within hours and tested it on real Macs. The workarounds that held up went into an app that someone who has never opened Terminal could install, understand and trust.
 
@@ -107,7 +107,7 @@ Getting rid of the indicator really means getting rid of two things:
 1. **The Live Activity <Thumb src={thumbLiveActivity} alt="A black pill with a blue icon and the number 7" />** macOS lets you hide it, but only by manually turning it off for every application that uses the permission.
 2. **The fallback menu bar item <Thumb src={thumbFallbackIcon} alt="A small dark menu bar icon of stacked layers with a pointer" />** The smaller menu bar icon that appears once every pill is turned off. However, macOS gives end users no way to remove this.
 
-Hide the first and you get the second, so Disbar has to deal with both. The fallback menu bar item was the stubborn one, and it's what most of these workarounds were fighting. Each version of Disbar was an experiment, and some ideas lasted just a few hours.
+Hide the first and you get the second, so Disbar has to deal with both. The fallback menu bar item was the stubborn one, and it's what most of these workarounds were fighting. Some of them only lasted a few hours.
 
 ## 1. Disable the agent
 
@@ -129,21 +129,21 @@ Then I found one on Reddit: u/JBMLHHT discovered the fallback menu bar item foll
 
 [Dimble](https://github.com/fif7y/dimble) showed that new Live Activities appear in the system log the moment they start. Watching the log instead of a timer cut hiding time from about a minute to a second or two. [@FirasAleem](https://github.com/FirasAleem) found macOS sometimes ignores the setting while reporting success (PR [#9](https://github.com/stuible/disbar/pull/9)), so Disbar now reads it back from disk to confirm.
 
-## 6. Drop the permission that started it all
+## 6. Doing more with less
 
 Disbar relied on the very permission that triggers the indicator, an irony 9to5Mac pointed out. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the fallback item could stay visible while Disbar claimed it was hidden ([#25](https://github.com/stuible/disbar/issues/25)). In v1.6.0, Disbar watches the system log for the item instead of looking at the menu bar, so Protection Override is recommended but no longer required.
 
 ## What survived
 
-The first three ideas are gone, and Disbar today is a combination of the last three. It changes two of macOS's own settings: one turns off the Live Activity for each app, and the other removes the fallback menu bar item. Then it watches the system log and steps back in when macOS brings either one back, like after a restart or when a new app starts using the permission. There's no cover window, no exam mode and no patched system files, just settings Apple could have given us a switch for.
+The first three ideas are gone, and Disbar today is a combination of the last three. It changes two of macOS's own settings: one turns off the Live Activity for each app, and the other removes the fallback menu bar item. Then it watches the system log and steps in when macOS brings either one back, like after a restart or when a new app starts using the permission. These are all settings that Apple could have just given us a switch for.
 
 # Refining the experience
 
-The workarounds were the hard part technically. Making them feel trustworthy to a normal person was the hard part as a designer. Disbar edits hidden system preferences, asks for scary-sounding permissions, and sometimes restarts part of the menu bar. Every one of those things needed explaining.
+The workarounds were the hard part technically. Making them feel trustworthy to a normal person was the hard part as a designer. Disbar edits hidden system preferences, asks for scary-sounding permissions, and sometimes restarts part of the menu bar. That's a lot to ask of someone who just wants an icon gone.
 
-## A setup assistant, not a settings dump
+## Rethinking setup
 
-For the first few releases, I designed Disbar the way agents make it tempting to: describe a change, look at the build, describe another. Every window worked, and none of them were good. Agents are excellent at "make it look more like a Mac app" and terrible at knowing when it does. The design didn't get good until I stopped prompting at the app and started mocking it up.
+For the first few releases, I designed Disbar the way agents make it tempting to: describe a change, look at the build, describe another. It all worked, and it all looked kind of bad. You can tell an agent to make something look more like a Mac app all day. It has no idea when it's done. The design didn't get good until I stopped prompting at the app and started mocking it up.
 
 I used [FigCraft](https://github.com/storytold/figcraft), an open-source design and prototyping app written in Rust that works much like Figma. I converted Apple's official macOS 27 UI kit into a FigCraft library, so every button, switch and colour in my mockups was the real thing, in both light and dark mode.
 
@@ -185,13 +185,13 @@ The no-Full-Disk-Access flow worked on the first test, but it showed a new user 
   caption="The Open panel arrives with the right folder already chosen, so it's one click"
 />
 
-That became v1.5.0. Disbar no longer needs Full Disk Access, only the two settings files it changes. An app that exists because of an overbearing permission prompt shouldn't ask for more permission than it needs, and it took a few strangers in an issue tracker to hold me to that.
+That became v1.5.0. Disbar no longer needs Full Disk Access, only the two settings files it changes. It's a bit rich to complain about Apple's permissions and then ask for your whole disk, so I'm glad people called me on it.
 
 ## Making the alert matter
 
 Hiding a security indicator sounds like a step backwards for security, and if hiding was all Disbar did, that would be a fair criticism. Instead, I think Disbar improves on Apple's model. The current macOS indicator is always on, so it looks the same whether it's reporting the window manager I've used for years or something I've never heard of. An ever-present alert that never changes is one you ignore.
 
-Disbar lets you mark the apps you know as trusted and shows the indicator only for untrusted ones. Your everyday tools stay quiet, and when an unfamiliar app starts using the permission, the indicator appears. Now it means something: an app you haven't vouched for has elevated access to your Mac, and it's worth a look. [@tapariapurv](https://github.com/tapariapurv) proposed the idea in PR [#23](https://github.com/stuible/disbar/pull/23), and it shaped the design of v1.6.0.
+Disbar lets you mark the apps you know as trusted and shows the indicator only for untrusted ones. Your everyday tools stay quiet, and when an unfamiliar app starts using the permission, the indicator appears. If you see it, something you haven't approved has elevated access to your Mac, and you should probably go look. [@tapariapurv](https://github.com/tapariapurv) proposed the idea in PR [#23](https://github.com/stuible/disbar/pull/23), and it shaped the design of v1.6.0.
 
 You can still choose to see nothing at all; it's your computer.
 
@@ -236,7 +236,7 @@ So I wrote them down as [agent skills](https://github.com/stuible/disbar/tree/ma
   </Card>
 </Cards>
 
-The skills carry the lessons from the week. The adoption skill, for example, insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
+Most of these rules exist because something went wrong. The adoption skill, for example, insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
 
 Two community skills cover the Swift itself: Antoine van der Lee's [Swift Concurrency skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill) and Paul Hudson's [SwiftUI Pro](https://github.com/twostraws/SwiftUI-Agent-Skill). Both are pinned to a specific commit in the repo. The skills live in one folder that Claude, Codex and Gemini all read, so every agent works the same way regardless of model.
 
@@ -244,11 +244,11 @@ Two community skills cover the Swift itself: Antoine van der Lee's [Swift Concur
 
 As more software gets written by agents, it's fair to ask whether we are all becoming [Rick Rubin](https://www.tiktok.com/@60minutes/video/7189964392400833834?lang=en). Like a hospital patient given control of their own morphine drip, we now get to decide how much cognition to employ during the development cycle. It can be tempting to offload everything to these new thinking machines, and the internet has a name for a person who forwards an AI's output without understanding it: a [meat proxy](https://meatproxy.me). I made a point of understanding and testing every strategy we tried, and weighing the pros and cons of each before deciding which one to ship. This was a conscious effort, however, and it's a little unsettling how easy it is to drift into a state of blissful ignorance. Documented processes help with this.
 
-Ultimately, my goal with Disbar was to be the human in the loop for the things humans care about. Agents wrote most of the code, but the leads they chased, the claims they had to prove, and the experience they were building toward all came from me and contributors around the internet. At the end of the day, it was people who were going to be setting up and using this utility, not machines. I let computers worry about the implementation while I sweated over the user experience. Software development has always been both an art and a science. Perhaps the scales are teetering towards art as we let the computers talk to themselves.
+Ultimately, my goal with Disbar was to be the human in the loop for the things humans care about. Agents wrote most of the code, but the leads they chased, the claims they had to prove, and the experience they were building toward all came from me and contributors around the internet. People have to set this thing up and use it, so that's where I spent my time. Software development has always been both an art and a science. Perhaps the scales are teetering towards art as we let the computers talk to themselves.
 
 # The internet noticed
 
-The same crowd that supplied the workarounds began to spread the word about the app.
+Then people started writing about it.
 
 - **9to5Mac** first linked it in an update to [its how-to on hiding the indicator](https://9to5mac.com/2026/12/01/how-to-hide-the-new-macos-27-3-menu-bar-indicator/). It was cautious: "The downside? You have to give it full disk access. That feels like the wrong solution. That's the problem this annoying icon is trying to solve. Still, it works for now." That's fair, and it's part of why v1.5.0 exists.
 - Five days later, Zac Hall wrote a whole post on it, [Here's how I'm keeping the new macOS 27.3 menu bar indicator hidden](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
