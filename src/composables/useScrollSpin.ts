@@ -12,7 +12,46 @@ const snapDelay = 20;
 const glideReach = 0.5;
 // Pixels from the top or bottom that still count as being at the edge
 const edgeTolerance = 25;
+// Wheel scrolling after a longer pause than this (ms) is a new gesture
+const gesturePause = 300;
+// How far a swipe has to slow down, and then speed up, to be a new one. The
+// smallest increase in speed that counts is in pixels per millisecond.
+const slowedTo = 0.6;
+const spedUpBy = 1.5;
+const minSpeedUp = 0.8;
+// Evens out the speed of a swipe over about this long (ms)
+const speedSmoothing = 60;
 const frameMs = 1000 / 60;
+
+// Finds where each swipe starts when they follow on from each other. Momentum
+// only ever slows down, so scrolling that picks up again is a new swipe.
+function createSwipeDetector() {
+  let lastTime = -Infinity;
+  let speed = 0;
+  let fastest = 0;
+  let slowest = Infinity;
+
+  return function isNewSwipe(pixels: number, time: number) {
+    const elapsed = time - lastTime;
+    lastTime = time;
+    const hasPaused = elapsed > gesturePause;
+    if (hasPaused) {
+      speed = 0;
+    } else {
+      const change = pixels / Math.max(elapsed, 1) - speed;
+      speed += change * (1 - Math.exp(-elapsed / speedSmoothing));
+    }
+
+    fastest = Math.max(fastest, speed);
+    if (speed < fastest * slowedTo) slowest = Math.min(slowest, speed);
+    const hasSpedUp = speed > slowest * spedUpBy + minSpeedUp;
+    if (!hasPaused && !hasSpedUp) return false;
+
+    fastest = speed;
+    slowest = Infinity;
+    return true;
+  };
+}
 
 export function useScrollSpin(
   target: Ref<HTMLElement | null>,
@@ -23,29 +62,32 @@ export function useScrollSpin(
   let snapTarget: number | undefined;
   let snapGlide = false;
   let lastInputTime = 0;
-  let lastTouchY: number | undefined;
+  let lastTouch: { x: number; y: number } | undefined;
+  const isNewSwipe = createSwipeDetector();
   // The edges the current gesture started at; leaving them ends its spin
   let gestureEdges = { atTop: false, atBottom: false };
+  // Where the page was at its last scroll event
+  let lastScrollY = 0;
   let lastFrameTime: number | undefined;
   let frame: number | undefined;
-  // Detects where wheel gestures start and which events are momentum. Fed
-  // from our own passive listener, and told not to block page scrolling.
+  // Detects which wheel events are momentum. Fed from our own passive listener,
+  // and told not to block page scrolling.
   const wheelGestures = WheelGestures({
     preventWheelAction: false,
     reverseSign: false,
   });
 
-  function edges() {
+  function edges(scrollY = window.scrollY) {
     return {
-      atTop: window.scrollY <= edgeTolerance,
+      atTop: scrollY <= edgeTolerance,
       atBottom:
-        window.scrollY + window.innerHeight >=
+        scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - edgeTolerance,
     };
   }
 
-  function startGesture() {
-    gestureEdges = edges();
+  function startGesture(scrollY?: number) {
+    gestureEdges = edges(scrollY);
   }
 
   function trackGestureEdges() {
@@ -81,32 +123,56 @@ export function useScrollSpin(
   }
 
   function onWheel(event: WheelEvent) {
+    // Pinching a trackpad to zoom sends wheel events with ctrlKey set
+    if (event.ctrlKey) return;
     wheelGestures.feedWheel(event);
   }
 
   function onWheelGesture(state: WheelEventState) {
-    if (state.isStart) startGesture();
+    if (state.isEnding) return;
+    const [x, y] = state.axisDelta;
+    if (Math.abs(x) > Math.abs(y)) return;
+
+    // A busy page merges wheel events. The library caps them at 700px, which would
+    // look like the swipe slowing down.
+    const { deltaY, timeStamp } = state.event;
+    const pixels = Math.max(Math.abs(y), Math.abs(deltaY));
+    // The first one can also turn up after the swipe has already scrolled the
+    // page, so go by where the page was before it
+    if (isNewSwipe(pixels, timeStamp)) startGesture(lastScrollY);
     else trackGestureEdges();
-    if (state.isMomentum || state.isEnding) return;
-    addSpin(state.axisDelta[1]);
+
+    if (!state.isMomentum) addSpin(y);
+  }
+
+  function onScroll() {
+    lastScrollY = window.scrollY;
   }
 
   function onTouchStart(event: TouchEvent) {
-    lastTouchY = event.touches[0]?.clientY;
+    // A second finger makes it a pinch, which never spins
+    if (event.touches.length > 1) {
+      gestureEdges = { atTop: false, atBottom: false };
+      return;
+    }
+    const { clientX, clientY } = event.touches[0];
+    lastTouch = { x: clientX, y: clientY };
     startGesture();
   }
 
   function onTouchMove(event: TouchEvent) {
-    const touchY = event.touches[0]?.clientY;
-    if (touchY === undefined) return;
+    if (!lastTouch || event.touches.length > 1) return;
     trackGestureEdges();
-    if (lastTouchY !== undefined) addSpin(lastTouchY - touchY);
-    lastTouchY = touchY;
+    const { clientX, clientY } = event.touches[0];
+    const x = lastTouch.x - clientX;
+    const y = lastTouch.y - clientY;
+    lastTouch = { x: clientX, y: clientY };
+    if (Math.abs(y) >= Math.abs(x)) addSpin(y);
   }
 
   function onTouchEnd(event: TouchEvent) {
     if (event.touches.length > 0) return;
-    lastTouchY = undefined;
+    lastTouch = undefined;
   }
 
   function step(now: number) {
@@ -176,6 +242,8 @@ export function useScrollSpin(
 
   onMounted(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     wheelGestures.on("wheel", onWheelGesture);
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -185,6 +253,7 @@ export function useScrollSpin(
   });
 
   onBeforeUnmount(() => {
+    window.removeEventListener("scroll", onScroll);
     window.removeEventListener("wheel", onWheel);
     wheelGestures.off("wheel", onWheelGesture);
     window.removeEventListener("touchstart", onTouchStart);
