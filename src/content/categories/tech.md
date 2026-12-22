@@ -104,4 +104,25 @@ tech:
       tooltip: "A Node.js-based content management system",
       colour: "#EFEFFF",
     }
+  - {
+      slug: swift,
+      name: Swift,
+      icon: swift,
+      tooltip: "Apple's language for native Mac and iOS apps",
+      colour: "#FDEEEB",
+    }
+  - {
+      slug: t3code,
+      name: T3 Code,
+      icon: t3code,
+      tooltip: "A GUI for running and orchestrating coding agents",
+      colour: "#EEEEEE",
+    }
+  - {
+      slug: agentic,
+      name: Agentic,
+      icon: agentic,
+      tooltip: "Building software by directing teams of AI coding agents",
+      colour: "#F0ECFF",
+    }
 ---

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
 import BaseCard from "~/components/global/BaseCard.astro";
 import IconPill from "~/components/global/IconPill.vue";
 import { getTechBySlugs } from "~/lib/tech";
@@ -14,7 +15,11 @@ const techWithIcons = await getTechBySlugs(project.data.tags);
 ---
 
 <BaseCard class="project-card" href={`/project/${project.id}`}>
-  <div class="title">{project.data.title}</div>
+  <div class="title">
+    {project.data.icon && (
+      <Image class:list={["project-icon", `project-icon-${project.id}`]} src={project.data.icon} alt="" width={40} height={40} />
+    )}{project.data.title}
+  </div>
   <div class="subtitle">{project.data.subtitle}</div>
   <ul class="tags">
     {techWithIcons.map((item) => <li class="tag">
@@ -37,6 +42,25 @@ const techWithIcons = await getTechBySlugs(project.data.tags);
       margin-bottom: $spacing-xs;
       font-size: 0.75rem;
       font-weight: 500;
+    }
+
+    // Inline, like a first letter: wrapped lines run underneath it.
+    // The negative vertical-align centres the icon on the first line's capitals.
+    .project-icon {
+      display: inline-block;
+      width: 0.85em;
+      height: 0.85em;
+      margin-right: 0.35em;
+      border-radius: 0.22em;
+      object-fit: contain;
+      vertical-align: -0.07em;
+    }
+
+    // Acid Art's logo is a thin letterform, so it needs the extra size to read
+    .project-icon-acid-art {
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.14em;
     }
 
     .subtitle {

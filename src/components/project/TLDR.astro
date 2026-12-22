@@ -1,20 +1,33 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
 export interface Props {
   text: string;
+  image?: { src: ImageMetadata; alt: string };
 }
 
-const { text } = Astro.props;
+const { text, image } = Astro.props;
 ---
 
 <!-- <Callout> -->
 <section class="tldr">
   <h2 class="section-title">tl;dr</h2>
+  {image && <Image class="tldr-image" src={image.src} alt={image.alt} />}
   <p>{text}</p>
   <!-- <LinkButton label="check it out" url={"project.data.link"} icon={globe} /> -->
 </section>
 <!-- </Callout> -->
 
 <style lang="scss">
+  .tldr-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+  }
   .tldr {
     // margin-bottom: $spacing-sm;
   }
