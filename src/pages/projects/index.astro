@@ -3,12 +3,15 @@ import Layout from "~/layouts/Layout.astro";
 
 import { getCollection } from "astro:content";
 import ProjectsGrid from "~/components/project/ProjectsGrid.astro";
+import { sortByDate } from "~/lib/projectDate";
 
 // const home = await getEntryBySlug("pages", "home");
 
-const projects = await getCollection("projects", ({ data }) => {
-  return data.enabled;
-});
+const projects = sortByDate(
+  await getCollection("projects", ({ data }) => {
+    return data.enabled;
+  })
+);
 ---
 
 <Layout
