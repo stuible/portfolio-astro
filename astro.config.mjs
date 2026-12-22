@@ -26,8 +26,8 @@ export default defineConfig({
     css: {
       preprocessorOptions: {
         scss: {
-          // path to your scss variables
-          additionalData: `@use "sass:math"; @use "~/assets/scss/variables.scss" as *; @use "~/assets/scss/breakpoints.scss" as *;  @use "~/assets/scss/design-system.scss" as *;`,
+          // Added to every style block, so these must not output any CSS
+          additionalData: `@use "sass:math"; @use "~/assets/scss/variables.scss" as *; @use "~/assets/scss/breakpoints.scss" as *;  @use "~/assets/scss/mixins.scss" as *;`,
         },
       },
     },
