@@ -10,7 +10,7 @@ $breakpoints: (
   // Tablets
   lg: 820px,
   // Desktops
-  xl: 1100px
+  xl: 1100px,
 );
 
 @mixin breakpoint($breakpoint) {
