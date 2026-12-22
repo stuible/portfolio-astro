@@ -64,6 +64,9 @@ const minutes = readMinutes(project.data.tldr, project.body);
         {project.data.when && <span>{project.data.when}</span>}
         <span>{minutes} min read</span>
       </p>
+      {/* <div class="stack">
+        {project.data.stack ? <Tree tree={project.data.stack} /> : null}
+      </div> */}
 
       {project.data.tldr && <div class="info">
         <TLDR text={project.data.tldr} image={project.data.tldrImage} />
@@ -263,6 +266,9 @@ const minutes = readMinutes(project.data.tldr, project.body);
       content: "·";
       margin: 0 0.5em;
     }
+  }
+  .stack {
+    // margin-bottom: $spacing-lg;
   }
   header {
     // The skill pills are sized from the title, so set its size here
