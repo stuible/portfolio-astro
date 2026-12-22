@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
 import { generateOpenGraphImage, type OGImageOptions } from "astro-og-canvas";
 import type { FontConfig } from "node_modules/astro-og-canvas/dist/types";
 import sharp from "sharp";
+import { getEnabledProjects } from "~/lib/projects";
 
 // astro-og-canvas reads fonts relative to the working directory and silently
 // falls back to its default font (or hangs) if one can't be read, so resolve
@@ -22,6 +22,11 @@ for (const font of fonts) {
 
 const PADDING = 100;
 const TITLE_SIZE = 70;
+const LOGO_WIDTH = 200;
+// jslogo.png is 512x158
+const LOGO_BOTTOM = PADDING + Math.round((LOGO_WIDTH / 512) * 158);
+// The space left below a two-line title with a two-line description
+const MIN_BOTTOM_MARGIN = 80;
 
 const titleFont: FontConfig = {
   color: [0, 0, 0],
@@ -55,7 +60,7 @@ const imageOptions = (title: string, description: string): OGImageOptions => ({
   description,
   logo: {
     path: "./src/assets/images/jslogo.png",
-    size: [200],
+    size: [LOGO_WIDTH],
   },
   bgGradient: [[255, 255, 255]],
   fonts,
@@ -85,12 +90,11 @@ const findFirstLetter = async (png: Buffer) => {
   const ink = (x: number, y: number) => data[y * info.width + x] < 128;
 
   // The title starts below the logo; scan from there for the first inked row
-  const logoBottom = PADDING + Math.round((200 / 512) * 158);
   const left = PADDING;
   const right = info.width - PADDING;
 
   let top = -1;
-  for (let y = logoBottom + 1; y < info.height && top < 0; y++) {
+  for (let y = LOGO_BOTTOM + 1; y < info.height && top < 0; y++) {
     for (let x = left; x < right; x++) {
       if (ink(x, y)) {
         top = y;
@@ -135,7 +139,10 @@ const roundedIcon = async (path: string) => {
     `<svg width="${ICON_SIZE}" height="${ICON_SIZE}"><rect width="${ICON_SIZE}" height="${ICON_SIZE}" rx="${ICON_RADIUS}" ry="${ICON_RADIUS}"/></svg>`
   );
   return sharp(path)
-    .resize(ICON_SIZE, ICON_SIZE, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize(ICON_SIZE, ICON_SIZE, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
     .composite([{ input: mask, blend: "dest-in" }])
     .png()
     .toBuffer();
@@ -144,7 +151,10 @@ const roundedIcon = async (path: string) => {
 // Left and right edges of the icon's visible (non-transparent) pixels, so the
 // gap to the title can be measured from what you see, not the icon's box
 const visibleEdges = async (png: Buffer) => {
-  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(png)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   let left = info.width;
   let right = -1;
   for (let y = 0; y < info.height; y++) {
@@ -158,7 +168,11 @@ const visibleEdges = async (png: Buffer) => {
   return right < 0 ? { left: 0, right: info.width - 1 } : { left, right };
 };
 
-const renderWithIcon = async (title: string, description: string, icon: string) => {
+const renderWithIcon = async (
+  title: string,
+  description: string,
+  icon: string
+) => {
   const iconPng = await roundedIcon(icon);
   const edges = await visibleEdges(iconPng);
 
@@ -167,7 +181,9 @@ const renderWithIcon = async (title: string, description: string, icon: string) 
 
   // Measure how wide a hair space is, so the title can be indented in small steps
   const probeCount = 12;
-  const probe = await findFirstLetter(await render(HAIR_SPACE.repeat(probeCount) + title, description));
+  const probe = await findFirstLetter(
+    await render(HAIR_SPACE.repeat(probeCount) + title, description)
+  );
   const step = probe ? (probe.x0 - noIndent.x0) / probeCount : 0;
   const pad = step > 0 ? HAIR_SPACE : " ";
   const padWidth = step > 0 ? step : TITLE_SIZE * 0.25;
@@ -175,7 +191,10 @@ const renderWithIcon = async (title: string, description: string, icon: string) 
   // The icon's visible left edge lines up with the title and description;
   // its visible right edge sits ICON_GAP from the first letter
   const indent = edges.right - edges.left + 1 + ICON_GAP;
-  const png = await render(pad.repeat(Math.round(indent / padWidth)) + title, description);
+  const png = await render(
+    pad.repeat(Math.round(indent / padWidth)) + title,
+    description
+  );
   const letter = await findFirstLetter(png);
   if (!letter) return png;
 
@@ -193,13 +212,44 @@ const renderWithIcon = async (title: string, description: string, icon: string) 
     .toBuffer();
 };
 
-const projects = await getCollection("projects");
+/**
+ * astro-og-canvas keeps the text a fixed distance below the logo, so a long
+ * title and description run into the bottom margin. Move the text up when that
+ * happens, which narrows the gap under the logo instead.
+ */
+const keepBottomMargin = async (png: Buffer) => {
+  const { data, info } = await sharp(png)
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const lastInk = data.findLastIndex((value) => value < 128);
+  const textBottom = Math.floor(lastInk / width) + 1;
+  const lift = textBottom - (height - MIN_BOTTOM_MARGIN);
+  if (lift <= 0) return png;
+
+  const textTop = LOGO_BOTTOM + lift + 1;
+  const text = await sharp(png)
+    .extract({ left: 0, top: textTop, width, height: height - textTop })
+    .extend({ bottom: lift, background: "#fff" })
+    .toBuffer();
+  return sharp(png)
+    .composite([{ input: text, left: 0, top: textTop - lift }])
+    .png()
+    .toBuffer();
+};
+
+const projects = await getEnabledProjects();
 
 // Served at /open-graph/projects/<id>.png
 export const getStaticPaths = (() =>
   projects.map(({ id, data }) => ({
     params: { route: `projects/${id}.png` },
-    props: { title: data.title, description: data.subtitle, icon: iconPath(id) },
+    props: {
+      title: data.title,
+      description: data.subtitle,
+      icon: iconPath(id),
+    },
   }))) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) => {
@@ -211,5 +261,7 @@ export const GET: APIRoute = async ({ props }) => {
   const png = icon
     ? await renderWithIcon(title, description, icon)
     : await render(title, description);
-  return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
+  return new Response(new Uint8Array(await keepBottomMargin(png)), {
+    headers: { "Content-Type": "image/png" },
+  });
 };
