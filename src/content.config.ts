@@ -44,7 +44,8 @@ const pageCollection = defineCollection({
     bio: z.string(),
     thought: z.object({
       text: z.string(),
-      url: z.url().optional(),
+      // A full URL, or a path on this site such as /project/disbar
+      url: z.union([z.url(), z.string().regex(/^\/(?!\/)/)]).optional(),
       updatedAt: z.string(),
     }),
     skills: z.object({
