@@ -44,9 +44,9 @@ import mainWindow from "~/assets/images/projects/disbar/main-window.webp";
 
 # The Nanny State of Cupertino
 
-In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the notch. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback icon in the menu bar instead, which isn't much better.
+In macOS 27.3, Apple decided I needed to be reminded, constantly, that I'd given some of my apps permission to do their jobs. Any app using the "System & App Protection Override" (formerly Accessibility) permission now puts a Live Activity in the menu bar. That covers window managers, clipboard tools, automation utilities and many of the apps that make a Mac feel like mine. Turn the Live Activity off and you get a permanent fallback icon in the menu bar instead, which isn't much better.
 
-While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will inevitably lead to [alert fatigue](https://www.ibm.com/think/topics/alert-fatigue). We become no better protected, and are instead aesthetically assaulted by an unhelpful display of distrust from our Californian overlords.
+While I believe Apple's intent is benevolent, showing users a permanent badge they can't dismiss will inevitably lead to [alert fatigue](https://www.ibm.com/think/topics/alert-fatigue). We become no better protected, and are instead aesthetically assaulted by the unhelpful wart of distrust from our Californian overlords.
 
 [Daring Fireball laid out the problem](https://daringfireball.net/2026/12/macos_27-3_live_activity_protection_override) better than I could but I will say this: Accessibility permissions are powerful, and some sort of warning system could be reasonable. A wart-like badge that never goes away, on a computer I own, for a permission I deliberately granted, is not a well-considered security feature and I was highly motivated to remove it.
 
@@ -57,10 +57,10 @@ While I believe Apple's intent is benevolent, showing users a permanent badge th
   <Card value="6" icon="flask-conical">
     Different workarounds tried and shipped or thrown away
   </Card>
-  <Card value="370" icon="star">
+  <Card value="448" icon="star">
     GitHub stars from people who also hate this change
   </Card>
-  <Card value="6,100+" icon="download">
+  <Card value="7,500+" icon="download">
     Downloads across all releases in the first week
   </Card>
 </Cards>
@@ -79,10 +79,9 @@ What I brought was user experience and polish. I turned each new idea into a wor
 
 <Cards cols={2}>
   <Card icon="message-circle" title="Reddit">
-    [u/JBMLHHT](https://www.reddit.com/r/MacOSBeta/) found that the menu bar
+    [u/JBMLHHT](https://www.reddit.com/r/MacOSBeta/comments/1yalagn/macos_273_beta_3_the_ax_transparency_indicator/) found that the menu bar
     icon follows ordinary Control Center preferences, which became the heart of
-    Disbar. Reddit also sent more people to the repo than every other source
-    combined.
+    Disbar. Reddit also sent more people to the repo than any other source.
   </Card>
   <Card icon="github" title="GitHub">
     [consolelabs/hidden](https://github.com/consolelabs/hidden) pointed me to a
@@ -91,13 +90,11 @@ What I brought was user experience and polish. I turned each new idea into a wor
     Disk Access wasn't needed.
   </Card>
   <Card icon="bug" title="The issue tracker">
-    17 issues and 9 pull requests in the first week. Users found bugs on Macs
-    I'll never touch, asked for the features that shaped v1.4 and v1.6, and
-    pushed back when I was wrong.
+    17 issues and 15 pull requests in the first week. Users found bugs, asked for the features that shaped v1.4 and v1.6, and pushed back when I was wrong.
   </Card>
   <Card icon="newspaper" title="The press">
-    Daring Fireball framed the problem. 9to5Mac's Zac Hall tracked every
-    workaround, then covered Disbar twice.
+    Daring Fireball framed the problem and 9to5Mac's Zac Hall tracked every
+    workaround.
   </Card>
 </Cards>
 
@@ -115,7 +112,7 @@ If we couldn't remove it, I thought maybe we could cover it with a tiny borderle
 
 ## 3. Exam mode
 
-[consolelabs/hidden](https://github.com/consolelabs/hidden) led me to the private "assessment mode" macOS uses for exam apps. It hid the icon natively and became v1.1.0. Early testers quickly found the catch: it also hid other menu bar items like Shortcuts ([#1](https://github.com/stuible/disbar/issues/1)), Focus ([#2](https://github.com/stuible/disbar/issues/2)), and f.lux.
+[consolelabs/hidden](https://github.com/consolelabs/hidden) led me to the private "assessment mode" macOS uses for exam apps. It hid the icon natively and became v1.1.0. Early testers quickly found the catch: it also hid other menu bar items like Shortcuts ([#1](https://github.com/stuible/disbar/issues/1)), Fast User Switching ([#2](https://github.com/stuible/disbar/issues/2)), and f.lux.
 
 ## 4. Use the system's own settings
 
@@ -127,7 +124,7 @@ Then I found one on Reddit: u/JBMLHHT discovered the icon follows the same "Allo
 
 ## 6. Drop the permission that started it all
 
-As 9to5Mac noted, Disbar needed the very permission that triggers the indicator. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the icon could stay visible while Disbar claimed it was hidden ([#25](https://github.com/stuible/disbar/issues/25)). In v1.6.0, Disbar watches the system log for the icon instead of looking at the menu bar, so Protection Override is recommended but no longer required.
+Disbar relied on the very permission that triggers the indicator, an irony 9to5Mac pointed out. [@daniel-trackpad-apps](https://github.com/daniel-trackpad-apps) showed that without it, the icon could stay visible while Disbar claimed it was hidden ([#25](https://github.com/stuible/disbar/issues/25)). In v1.6.0, Disbar watches the system log for the icon instead of looking at the menu bar, so Protection Override is recommended but no longer required.
 
 # Turning habits into skills
 
@@ -154,7 +151,7 @@ So I wrote them down as [agent skills](https://github.com/stuible/disbar/tree/ma
   </Card>
 </Cards>
 
-The skills carry the lessons from the week. The release skill stops for me to test the update because of the restart bug in v1.3.2. The adoption skill insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
+The skills carry the lessons from the week. The adoption skill, for example, insists on credit because I once rewrote history after a release so a contributor would show up on the commit that used their idea.
 
 Two community skills cover the Swift itself: Antoine van der Lee's [Swift Concurrency skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill) and Paul Hudson's [SwiftUI Pro](https://github.com/twostraws/SwiftUI-Agent-Skill). Both are pinned to a specific commit in the repo. The skills live in one folder that Claude, Codex and Gemini all read, so every agent works the same way regardless of model.
 
@@ -224,16 +221,16 @@ The no-Full-Disk-Access flow worked on the first test, but it showed a new user 
 
 # Am I Rick Rubin? (derogatory)
 
-As more software gets written by agents, it's fair to ask whether we are all becoming [Rick Rubin](https://www.tiktok.com/@60minutes/video/7189964392400833834?lang=en). Like a hospital patient given control of their own morphine drip, we now get to decide how much cognition to employ during the development cycle. It can be tempting to offload everything to these new thinking machines, and the internet has a name for a person who forwards an AI's output without understanding it: a [meat proxy](https://meatproxy.me).  I made a point of understanding and testing every strategy we tried, and weighing the pros and cons of each before deciding which one to ship.  This was a conscious effort however and it's a little unsettling how easy it to drift into a state of blissful ignorance.  Documented processes help with this.
+As more software gets written by agents, it's fair to ask whether we are all becoming [Rick Rubin](https://www.tiktok.com/@60minutes/video/7189964392400833834?lang=en). Like a hospital patient given control of their own morphine drip, we now get to decide how much cognition to employ during the development cycle. It can be tempting to offload everything to these new thinking machines, and the internet has a name for a person who forwards an AI's output without understanding it: a [meat proxy](https://meatproxy.me). I made a point of understanding and testing every strategy we tried, and weighing the pros and cons of each before deciding which one to ship. This was a conscious effort, however, and it's a little unsettling how easy it is to drift into a state of blissful ignorance. Documented processes help with this.
 
-Ultimately, my goal with Disbar was to be the human in the loop for the things humans care about. Agents wrote most of the code, but the leads they chased, the claims they had to prove, and the experience they were building toward all came from me and contributors around the internet. At the end of the day, it was people who were going to be setting up and using this utility, not machines. I let computers worry about the implementation while I sweat over the user experience. Software development has always been both an art and a science, perhaps the scales are teetering towards art as we let the computers talk to themselves.
+Ultimately, my goal with Disbar was to be the human in the loop for the things humans care about. Agents wrote most of the code, but the leads they chased, the claims they had to prove, and the experience they were building toward all came from me and contributors around the internet. At the end of the day, it was people who were going to be setting up and using this utility, not machines. I let computers worry about the implementation while I sweated over the user experience. Software development has always been both an art and a science. Perhaps the scales are teetering towards art as we let the computers talk to themselves.
 
 # The internet noticed
 
 The same crowd that supplied the workarounds began to spread the word about the app.
 
-- **9to5Mac** first linked it in an update to [its how-to on hiding the indicator](https://9to5mac.com/2026/12/01/how-to-hide-the-new-macos-27-3-menu-bar-indicator/). It was cautious: "The downside? You have to give it full disk access. That feels like the wrong solution. Still, it works for now." That's fair, and it's part of why v1.5.0 exists.
-- Four days later, Zac Hall wrote a whole post on it, [How I hide the macOS 27.3 menu bar indicator](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
+- **9to5Mac** first linked it in an update to [its how-to on hiding the indicator](https://9to5mac.com/2026/12/01/how-to-hide-the-new-macos-27-3-menu-bar-indicator/). It was cautious: "The downside? You have to give it full disk access. That feels like the wrong solution. That's the problem this annoying icon is trying to solve. Still, it works for now." That's fair, and it's part of why v1.5.0 exists.
+- Five days later, Zac Hall wrote a whole post on it, [How I hide the macOS 27.3 menu bar indicator](https://9to5mac.com/2026/12/19/hide-macos-27-3-menu-bar-indicator-disbar/): "a free Mac app called Disbar has proved reliable." My favourite line: "The irony of giving Disbar the very permission that triggers the indicator I want to hide isn't lost on me."
 - [iPhonote](https://www.iphonote.com/actu/391632/macos-27-3-masquer-icone-bleue-disbar) picked it up in French, along with a wave of aggregator sites.
 - [Omar Shahine](https://x.com/OmarShahine/status/2133215353023218083) on X: "Thank goodness for Disbar to turn of the nasty macOS 27.3 live activity."
 
