@@ -20,7 +20,6 @@
         <div v-else-if="currentIcon == 'project'">=</div>
       </transition>
     </div>
-    <!-- {{ currentIcon }}  -->
   </a>
 </template>
 

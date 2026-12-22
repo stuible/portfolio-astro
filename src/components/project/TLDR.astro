@@ -10,14 +10,11 @@ export interface Props {
 const { text, image } = Astro.props;
 ---
 
-<!-- <Callout> -->
 <section class="tldr">
   <h2 class="section-title">tl;dr</h2>
   {image && <Image class="tldr-image" src={image.src} alt={image.alt} />}
   <p>{text}</p>
-  <!-- <LinkButton label="check it out" url={"project.data.link"} icon={globe} /> -->
 </section>
-<!-- </Callout> -->
 
 <style lang="scss">
   .tldr-image {
