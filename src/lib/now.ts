@@ -47,13 +47,16 @@ type SpotifyItem = {
 // Covers both playlist read shapes: a `fields=total` count response and a tail-fetch items response.
 type SpotifyPage = { items?: SpotifyItem[]; total?: number };
 
+// Without a limit, one request that never gets an answer would stall the build
+const REQUEST_TIMEOUT_MS = 10 * 1000;
+
 // The playlist is chronological with newest at the bottom, so the most recently
 // added tracks sit in the tail. Fetching only the tail keeps the build to two
 // requests instead of paging the whole list (which tripped Spotify's rate limits).
 const PLAYLIST_TAIL_SIZE = 10;
 
-// Spotify intermittently answers 429/5xx, which would otherwise bake an empty
-// track list into a production build. Retries honor Spotify's `Retry-After` up
+// Spotify intermittently answers 429/5xx or not at all, which would otherwise
+// publish an outdated or empty track list. Retries honor Spotify's `Retry-After` up
 // to a minute (a build can afford the wait); retrying sooner than Spotify asks
 // only earns another 429, so a longer wait gives up straight away instead.
 const SPOTIFY_RETRY_ATTEMPTS = 3;
@@ -115,6 +118,7 @@ export async function getLatestCommit(
             ? { Authorization: `Bearer ${import.meta.env.GITHUB_TOKEN}` }
             : {}),
         },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       }
     );
 
@@ -168,59 +172,71 @@ async function getSpotifyAccessToken() {
   const refreshToken = import.meta.env.SPOTIFY_REFRESH_TOKEN;
   if (!clientId || !clientSecret || !refreshToken) return undefined;
 
-  const response = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
+  const { access_token: accessToken } = await fetchSpotify<{
+    access_token?: string;
+  }>(
+    "https://accounts.spotify.com/api/token",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+      }),
     },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: refreshToken,
-    }),
-  });
-
-  if (!response.ok)
-    throw new Error(`Spotify authorization failed (${response.status})`);
-  return ((await response.json()) as { access_token: string }).access_token;
+    "while authorizing"
+  );
+  if (!accessToken) throw new Error("Spotify returned no access token");
+  return accessToken;
 }
 
-// Retries 429/5xx up to three attempts, waiting for Spotify's `Retry-After`
-// when present and backing off exponentially otherwise. `context` labels the
-// thrown error, which also carries `Retry-After` and the response body so logs
-// show how long Spotify wanted and why.
-async function fetchSpotifyWithRetry(
+// Fetches JSON from Spotify, making up to three attempts when it answers
+// 429/5xx, times out, can't be reached or sends a broken response. Waits for
+// Spotify's `Retry-After` when present and backs off exponentially otherwise.
+// `context` labels the thrown error, which also carries `Retry-After` and the
+// response body so logs show how long Spotify wanted and why.
+async function fetchSpotify<T>(
   url: string,
   init: RequestInit,
   context: string
-): Promise<Response> {
+): Promise<T> {
   for (let attempt = 1; ; attempt += 1) {
-    const response = await fetch(url, init);
-    if (response.ok) return response;
+    let delayMs = SPOTIFY_RETRY_BASE_DELAY_MS * 2 ** (attempt - 1);
+    let retryable = true;
+    let problem: string;
+    let cause: unknown;
 
-    const retryAfter = response.headers.get("Retry-After");
-    const retryAfterSeconds = retryAfter === null ? NaN : Number(retryAfter);
-    const delayMs =
-      Number.isFinite(retryAfterSeconds) && retryAfterSeconds >= 0
-        ? retryAfterSeconds * 1000
-        : SPOTIFY_RETRY_BASE_DELAY_MS * 2 ** (attempt - 1);
-    const retryable = response.status === 429 || response.status >= 500;
+    try {
+      const response = await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (response.ok) return (await response.json()) as T;
+
+      const retryAfter = response.headers.get("Retry-After");
+      const retryAfterSeconds = retryAfter === null ? NaN : Number(retryAfter);
+      if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds >= 0)
+        delayMs = retryAfterSeconds * 1000;
+      retryable = response.status === 429 || response.status >= 500;
+
+      const body = (await response.text().catch(() => "")).slice(0, 300);
+      problem = `Spotify responded with ${response.status} ${context} (Retry-After: ${retryAfter ?? "none"}; body: ${body || "empty"})`;
+    } catch (error) {
+      problem = `Spotify request failed ${context} (${error})`;
+      cause = error;
+    }
 
     if (
       !retryable ||
       attempt >= SPOTIFY_RETRY_ATTEMPTS ||
       delayMs > SPOTIFY_RETRY_MAX_DELAY_MS
-    ) {
-      const body = (await response.text().catch(() => "")).slice(0, 300);
-      throw new Error(
-        `Spotify responded with ${response.status} ${context} after ${attempt} attempt(s)` +
-          ` (Retry-After: ${retryAfter ?? "none"}; body: ${body || "empty"})`
-      );
-    }
+    )
+      throw new Error(`${problem} after ${attempt} attempt(s)`, { cause });
 
-    console.warn(
-      `Spotify responded with ${response.status} ${context}; retrying in ${delayMs}ms (Retry-After: ${retryAfter ?? "none"}).`
-    );
+    console.warn(`${problem}; retrying in ${delayMs}ms.`);
     await new Promise((resolve) => setTimeout(resolve, delayMs));
   }
 }
@@ -258,22 +274,21 @@ export async function getLatestPlaylistTracks(): Promise<SpotifyTrack[]> {
 
       const headers = { headers: { Authorization: `Bearer ${accessToken}` } };
 
-      const totalResponse = await fetchSpotifyWithRetry(
+      const { total } = await fetchSpotify<SpotifyPage>(
         `https://api.spotify.com/v1/playlists/${playlistId}/tracks?fields=total&limit=1`,
         headers,
         "while reading the playlist length"
       );
-      const { total } = (await totalResponse.json()) as SpotifyPage;
-      if (!total) return [];
+      if (!total)
+        throw new Error(`Spotify gave a playlist length of ${total ?? "none"}`);
 
       const fields =
         "items(added_at,item(type,name,artists(name),external_urls.spotify,album(images(url))),track(type,name,artists(name),external_urls.spotify,album(images(url))))";
-      const tailResponse = await fetchSpotifyWithRetry(
+      const tail = await fetchSpotify<SpotifyPage>(
         `https://api.spotify.com/v1/playlists/${playlistId}/tracks?market=CA&limit=${PLAYLIST_TAIL_SIZE}&offset=${Math.max(0, total - PLAYLIST_TAIL_SIZE)}&fields=${encodeURIComponent(fields)}`,
         headers,
         `while reading the last ${PLAYLIST_TAIL_SIZE} tracks of the playlist`
       );
-      const tail = (await tailResponse.json()) as SpotifyPage;
 
       const tracks = (tail.items ?? [])
         .filter(
@@ -296,6 +311,10 @@ export async function getLatestPlaylistTracks(): Promise<SpotifyTrack[]> {
             addedAt: entry.added_at!,
           };
         });
+      // Never save an empty list: it would replace the tracks kept for this
+      if (tracks.length === 0)
+        throw new Error("Spotify returned no usable tracks");
+
       await writeFallbackTracks(tracks);
       return tracks;
     }
