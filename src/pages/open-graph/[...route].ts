@@ -28,6 +28,7 @@ const titleFont: FontConfig = {
   families: ["Graphik"],
   weight: "Medium",
   size: TITLE_SIZE,
+  lineHeight: 1.1,
 };
 
 const descriptionFont: FontConfig = {
