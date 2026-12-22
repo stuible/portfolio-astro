@@ -3,7 +3,9 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 
 // A tiny inline image that sits beside text, such as a list item's title.
-// Expects a Retina (2x) file and shows it at its real size.
+// Expects a Retina (2x) file and shows it at its real size. Put the word before
+// it inside the tag to keep the two on the same line when the text wraps:
+//   The menu bar <Thumb src={icon} alt="…">item</Thumb>
 export interface Props {
   src: ImageMetadata;
   alt: string;
@@ -12,14 +14,25 @@ export interface Props {
 const { src, alt } = Astro.props;
 ---
 
-<Image class="thumb" src={src} alt={alt} style={`width: ${src.width / 2}px`} />
+<span class="thumb-text"
+  ><slot /><Image
+    class="thumb"
+    src={src}
+    alt={alt}
+    style={`width: ${src.width / 2}px; --thumb-height: ${src.height / 2}px`}
+/></span>
 
 <style>
+  .thumb-text {
+    white-space: nowrap;
+  }
+
   .thumb {
     display: inline-block;
     height: auto;
     margin-left: 0.4em;
     border-radius: 6px;
-    vertical-align: middle;
+    /* Centre on the capitals of the text beside it, on whichever line it lands */
+    vertical-align: calc(0.36em - var(--thumb-height) / 2);
   }
 </style>
