@@ -12,7 +12,7 @@ thought:
 skills:
   body: >-
     With knowledge spanning the full stack, my goal is to never stand still as I
-    look to the future of web developement. I'm currently using JavaScript
+    look to the future of web development. I'm currently using JavaScript
     (TypeScript) on both the backend and frontend but I'll always have a soft
     spot for PHP.
   # Tech shown on the /skills page but not on the landing page.
