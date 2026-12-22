@@ -17,7 +17,13 @@ const techWithIcons = await getTechBySlugs(project.data.tags);
 <BaseCard class="project-card" href={`/project/${project.id}`}>
   <div class="title">
     {project.data.icon && (
-      <Image class:list={["project-icon", `project-icon-${project.id}`]} src={project.data.icon} alt="" width={40} height={40} />
+      <Image
+        class:list={["project-icon", `project-icon-${project.id}`]}
+        src={project.data.icon}
+        alt=""
+        width={40}
+        height={40}
+      />
     )}{project.data.title}
   </div>
   <div class="subtitle">{project.data.subtitle}</div>

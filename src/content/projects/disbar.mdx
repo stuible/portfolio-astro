@@ -109,7 +109,7 @@ Getting rid of the indicator really means getting rid of two things:
 
 Hide the first and you get the second, so Disbar has to deal with both. The fallback menu bar item was the stubborn one, and it's what most of these workarounds were fighting. Some of them only lasted a few hours.
 
-## 1. Disable the agent
+## 1. Just turn it off
 
 First, I used `launchctl` to disable the program that owns the fallback menu bar item. It worked until I logged out and SIP put it back. It lasted about twenty minutes.
 
@@ -139,7 +139,7 @@ The first three ideas are gone, and Disbar today is a combination of the last th
 
 # Refining the experience
 
-The workarounds were the hard part technically. Making them feel trustworthy to a normal person was the hard part as a designer. Disbar edits hidden system preferences, asks for scary-sounding permissions, and sometimes restarts part of the menu bar. That's a lot to ask of someone who just wants an icon gone.
+Getting the workarounds to work was only half the job. I also had to get normal people to trust them. Disbar edits hidden system preferences, asks for scary-sounding permissions, and sometimes restarts part of the menu bar. That's a lot to ask of someone who just wants an icon gone.
 
 ## Agentic design
 
@@ -147,7 +147,7 @@ For the first few releases, I designed Disbar the way agents make it tempting to
 
 I used [FigCraft](https://github.com/storytold/figcraft), an open-source design and prototyping app written in Rust that works much like Figma. I converted Apple's official macOS 27 UI kit into a FigCraft library, so every button, switch and colour in my mockups was the real thing, in both light and dark mode.
 
-What made FigCraft fit the agentic workflow is its headless command-line interface. Agents could read and edit the design file directly, the same way they read code. One agent rebuilt the current SwiftUI screens as mockups so I could see them side by side. I rearranged them by hand until they felt right. Then another agent read the finished frames and built them in SwiftUI.
+FigCraft also has an [MCP server](https://modelcontextprotocol.io/docs/getting-started/intro), so agents could work in the same design file I had open. One agent rebuilt the current SwiftUI screens as mockups so I could see them side by side. I rearranged them by hand until they felt right. Then another agent read the finished frames and built them in SwiftUI.
 
 Version 1.4 was the first release designed this way. It replaced a single window of toggles with a step-by-step setup assistant.
 
@@ -191,7 +191,7 @@ That became v1.5.0. Disbar no longer needs Full Disk Access, only the two settin
 
 Hiding a security indicator sounds like a step backwards for security, and if hiding was all Disbar did, that would be a fair criticism. Instead, I think Disbar improves on Apple's model. The current macOS indicator is always on, so it looks the same whether it's reporting the window manager I've used for years or something I've never heard of. An ever-present alert that never changes is one you ignore.
 
-Disbar lets you mark the apps you know as trusted and shows the indicator only for untrusted ones. Your everyday tools stay quiet, and when an unfamiliar app starts using the permission, the indicator appears. If you see it, something you haven't approved has elevated access to your Mac, and you should probably go look. [@tapariapurv](https://github.com/tapariapurv) proposed the idea in PR [#23](https://github.com/stuible/disbar/pull/23), and it shaped the design of v1.6.0.
+Disbar lets you mark the apps you know as trusted and shows the indicator only for untrusted ones. If you see it, something you haven't approved has elevated access to your Mac, and you should probably go look. [@tapariapurv](https://github.com/tapariapurv) proposed the idea in PR [#23](https://github.com/stuible/disbar/pull/23), and it shaped the design of v1.6.0.
 
 You can still choose to see nothing at all; it's your computer.
 

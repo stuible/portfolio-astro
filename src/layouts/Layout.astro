@@ -25,6 +25,8 @@ const {
   noindex = false,
 } = Astro.props;
 
+const image = ogImage ?? import.meta.env.SITE_URL + "/og.png";
+
 const title = (titleProp ? `${titleProp} - ` : "") + "Josh Stuible";
 
 const TitleWrapper = h1Title ? "h1" : "div";
@@ -46,7 +48,7 @@ const TitleWrapper = h1Title ? "h1" : "div";
         basic: {
           title: title,
           type: "website",
-          image: ogImage ?? import.meta.env.SITE_URL + "/og.png",
+          image,
           url: import.meta.env.SITE_URL + Astro.url.pathname,
         },
         optional: {
@@ -54,20 +56,16 @@ const TitleWrapper = h1Title ? "h1" : "div";
         },
       }}
       twitter={{
+        // Without a card type, X shows a plain link instead of the image
+        card: "summary_large_image",
         creator: "@joshstuible",
+        title,
+        description,
+        image,
       }}
       extend={{
         // extending the default link tags
         link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
-        // extending the default meta tags
-        meta: [
-          {
-            name: "twitter:image",
-            content: ogImage ?? import.meta.env.SITE_URL + "/og.png",
-          },
-          { name: "twitter:title", content: title },
-          { name: "twitter:description", content: description },
-        ],
       }}
     />
     <script
@@ -176,12 +174,6 @@ const TitleWrapper = h1Title ? "h1" : "div";
         }
       }
 
-      h1 {
-        font-size: 1.5rem;
-        font-weight: normal;
-        text-transform: lowercase;
-        margin-bottom: $spacing-md;
-      }
       main {
         padding: $spacing-md 0 $spacing-lg 0;
 

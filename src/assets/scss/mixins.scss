@@ -1,0 +1,60 @@
+// Text styles shared by the classes in design-system.scss and by components.
+// astro.config.mjs adds this file to every style block, so it must only contain
+// mixins: any actual CSS rule here would be repeated once per component.
+@use "breakpoints";
+@use "variables";
+
+// A page's own title: larger and lighter than the section titles. Same sizes
+// as the title on project pages.
+@mixin page-title {
+  margin-bottom: variables.$spacing-sm;
+  font-weight: normal;
+  font-size: 1.4rem;
+
+  @include breakpoints.breakpoint(sm) {
+    font-size: 1.5rem;
+  }
+  @include breakpoints.breakpoint(md) {
+    font-size: 1.6rem;
+  }
+  @include breakpoints.breakpoint(lg) {
+    font-size: 2rem;
+  }
+}
+
+@mixin section-title {
+  margin-bottom: variables.$spacing-md;
+  font-weight: 500;
+  font-size: 1rem;
+  text-transform: lowercase;
+
+  @include breakpoints.breakpoint(md) {
+    font-size: 1.15rem;
+  }
+}
+
+@mixin section-subtitle {
+  font-weight: 500;
+  margin-bottom: variables.$spacing-sm;
+  font-size: 0.75rem;
+  // font-family: monospace;
+
+  // &::before,
+  // &::after {
+  //   color: #ebebeb;
+  // }
+
+  // &::before {
+  //   content: "<";
+  //   margin-right: 0.25em;
+  // }
+  // &::after {
+  //   content: "/>";
+  //   margin-left: 0.25em;
+  // }
+}
+
+@mixin highlight-link {
+  color: variables.$colour-link;
+  font-weight: 400;
+}

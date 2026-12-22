@@ -17,14 +17,21 @@ export interface Props {
   badges: Badge[];
 }
 
-const { title, icon, slug, subtitle, when, minutes, url, logo, badges } = Astro.props;
+const { title, icon, slug, subtitle, when, minutes, url, logo, badges } =
+  Astro.props;
 ---
 
 <div class="story">
   <img src={logo} width="200" height="62" alt="" />
   <div class="content">
     <div class="title">
-      {icon && <img class:list={["project-icon", `project-icon-${slug}`]} src={icon} alt="" />}{title}
+      {icon && (
+        <img
+          class:list={["project-icon", `project-icon-${slug}`]}
+          src={icon}
+          alt=""
+        />
+      )}{title}
     </div>
     <div class="subtitle">{subtitle}</div>
     {badges.length > 0 && <div class="badges">
@@ -33,10 +40,27 @@ const { title, icon, slug, subtitle, when, minutes, url, logo, badges } = Astro.
       ))}
     </div>}
     {(when || minutes) && <div class="meta">
-      {when && <span>{when}</span>}{when && minutes && <span class="dot">·</span>}{minutes && <span>{minutes} min read</span>}
+      {when && <span>{when}</span>}{when && minutes && <span class="dot"
+        >·</span
+      >}{minutes && <span>{minutes} min read</span>}
     </div>}
   </div>
-  <div class="url"><span>{url}</span><svg class="arrow" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></div>
+  <div class="url">
+    <span>{url}</span
+    ><svg
+      class="arrow"
+      width="32"
+      height="32"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#1a1a1a"
+      stroke-width="2.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  </div>
 </div>
 
 <style is:inline>

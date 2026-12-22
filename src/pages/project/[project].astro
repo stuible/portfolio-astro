@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import { Image } from "astro:assets";
 
 import Layout from "~/layouts/Layout.astro";
@@ -10,13 +10,12 @@ import { writeupComponents } from "~/components/project/writeup";
 
 import globe from "~/assets/icons/globe.svg";
 import IconPill from "~/components/global/IconPill.vue";
+import { getEnabledProjects } from "~/lib/projects";
 import { getTechBySlugs } from "~/lib/tech";
 import { readMinutes } from "~/lib/readTime";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects", ({ data }) => {
-    return data.enabled;
-  });
+  const projects = await getEnabledProjects();
 
   return projects.map((project) => ({
     params: { project: project.id },
@@ -42,7 +41,13 @@ const minutes = readMinutes(project.data.tldr, project.body);
     <header>
       <h1>
         {project.data.icon && (
-          <Image class:list={["project-icon", `project-icon-${project.id}`]} src={project.data.icon} alt="" width={192} height={192} />
+          <Image
+            class:list={["project-icon", `project-icon-${project.id}`]}
+            src={project.data.icon}
+            alt=""
+            width={192}
+            height={192}
+          />
         )}{project.data.title}
       </h1>
       <ul class="tags">
@@ -59,13 +64,12 @@ const minutes = readMinutes(project.data.tldr, project.body);
         {project.data.when && <span>{project.data.when}</span>}
         <span>{minutes} min read</span>
       </p>
-      <!-- <div class="stack">
-      {project.data.stack ? <Tree tree={project.data.stack} /> : null}
-    </div> -->
+      {/* <div class="stack">
+        {project.data.stack ? <Tree tree={project.data.stack} /> : null}
+      </div> */}
 
       {project.data.tldr && <div class="info">
         <TLDR text={project.data.tldr} image={project.data.tldrImage} />
-        <!-- <Callout>Tags</Callout> -->
       </div>}
 
       {project.data.link && <div class="link">

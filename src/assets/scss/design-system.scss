@@ -1,4 +1,4 @@
-@use "breakpoints";
+@use "mixins";
 @use "variables";
 
 .body {
@@ -13,71 +13,16 @@
   margin-bottom: 5rem;
 }
 
-// A page's own title: larger and lighter than the section titles. Same sizes
-// as the title on project pages.
-@mixin page-title {
-  margin-bottom: variables.$spacing-sm;
-  font-weight: normal;
-  font-size: 1.4rem;
-
-  @include breakpoints.breakpoint(sm) {
-    font-size: 1.5rem;
-  }
-  @include breakpoints.breakpoint(md) {
-    font-size: 1.6rem;
-  }
-  @include breakpoints.breakpoint(lg) {
-    font-size: 2rem;
-  }
-}
-
-@mixin section-title {
-  margin-bottom: variables.$spacing-md;
-  font-weight: 500;
-  font-size: 1rem;
-  text-transform: lowercase;
-
-  @include breakpoints.breakpoint(md) {
-    font-size: 1.15rem;
-  }
-}
-
-@mixin section-subtitle {
-  font-weight: 500;
-  margin-bottom: variables.$spacing-sm;
-  font-size: 0.75rem;
-  // font-family: monospace;
-
-  // &::before,
-  // &::after {
-  //   color: #ebebeb;
-  // }
-
-  // &::before {
-  //   content: "<";
-  //   margin-right: 0.25em;
-  // }
-  // &::after {
-  //   content: "/>";
-  //   margin-left: 0.25em;
-  // }
-}
-
-@mixin highlight-link {
-  color: variables.$colour-link;
-  font-weight: 400;
-}
-
 .page-title {
-  @include page-title;
+  @include mixins.page-title;
 }
 
 .section-title {
-  @include section-title;
+  @include mixins.section-title;
 }
 
 .section-subtitle {
-  @include section-subtitle;
+  @include mixins.section-subtitle;
 }
 
 .link {
@@ -86,7 +31,7 @@
 }
 
 .highlight-link {
-  @include highlight-link;
+  @include mixins.highlight-link;
 }
 
 .center-text {
