@@ -13,6 +13,24 @@
   margin-bottom: 5rem;
 }
 
+// A page's own title: larger and lighter than the section titles. Same sizes
+// as the title on project pages.
+@mixin page-title {
+  margin-bottom: variables.$spacing-sm;
+  font-weight: normal;
+  font-size: 1.4rem;
+
+  @include breakpoints.breakpoint(sm) {
+    font-size: 1.5rem;
+  }
+  @include breakpoints.breakpoint(md) {
+    font-size: 1.6rem;
+  }
+  @include breakpoints.breakpoint(lg) {
+    font-size: 2rem;
+  }
+}
+
 @mixin section-title {
   margin-bottom: variables.$spacing-md;
   font-weight: 500;
@@ -48,6 +66,10 @@
 @mixin highlight-link {
   color: variables.$colour-link;
   font-weight: 400;
+}
+
+.page-title {
+  @include page-title;
 }
 
 .section-title {
