@@ -12,7 +12,10 @@ export default function rehypeMentionLinks() {
       if (/^[@#]/.test(textOf(node).trim())) {
         const props = (node.properties ??= {});
         const classes = props.className ?? [];
-        props.className = [...(Array.isArray(classes) ? classes : [classes]), "mention"];
+        props.className = [
+          ...(Array.isArray(classes) ? classes : [classes]),
+          "mention",
+        ];
       }
     }
     (node.children ?? []).forEach(visit);
